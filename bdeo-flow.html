@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bdeo flow · Cristina Arroyo</title>
+<meta name="description" content="How I redesigned the Bdeo mobile claims flow for drivers. GPS permission refusals down from 33.7% to 22.5%.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="case p-flow">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.8h-4z"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html"><b>CAP</b><span>Lead Product<br>Designer</span><span class="visually-hidden">, Cristina Arroyo, home</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+      <ul id="nav-list">
+        <li><a href="about.html">About</a></li>
+        <li><a href="index.html#case-studies" aria-current="page">Case studies</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="intro"><div class="wrap"><div class="cols"><h1 class="t2">Bdeo flow: Redesigning an AI flow</h1><div class="right tx2"><p><b>Bdeo</b> (https://bdeo.io/en/) is a company that builds a <b>Visual Intelligence software</b> to improve the relation between the insurers and the users.</p><p>I arrived at Bdeo to <b>build and lead a design team</b>. Improve all the products, build new products and organize the design team resources.</p><p>A lot of challenges. Let us go to see some of them.</p></div></div><p class="statement">Make AI work for you. Give a quick response to your insured and obtain the necessary data for insurance quickly and with just a few images.</p></div></section><section class="band accent"><div class="wrap">
+<div class="sec-head"><p class="label">The flow before Bdeo</p><h2>This is the challenge that we had to face</h2></div>
+<div class="vs"><div class="vs-col"><h3>Without Bdeo</h3><ol class="chat" aria-label="Conversation without Bdeo"><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:17 PM</time></p><p class="msg">Hello, I have car insurance with your company and I have had a small accident. What should I do?</p></div></li><li class="bubble co"><span class="ic-logo" aria-hidden="true">IC</span><div><p class="who">Insurance company<time>4:18 PM</time></p><p class="msg">Hello. To determine if the insurance covers this damage, an expert must assess the condition of the vehicle. When is it good for you to have the expert visit you? It must be within five days because there is no availability before. Also, it must be before 5 p.m.</p></div></li><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:20 PM</time></p><p class="msg">Oh, wow. Next week I am traveling and, furthermore, my office hours are until 5:30 p.m., so I have to ask for two free hours for this. Is it possible to schedule the appointment for 10 days from now?</p></div></li><li class="bubble co"><span class="ic-logo" aria-hidden="true">IC</span><div><p class="who">Insurance company<time>4:21 PM</time></p><p class="msg">Yes, no problem. In 10 days, the expert will come to the appointment and tell you if the insurance will take care of the repair. If it is not covered, the expert will tell you an approximate cost.</p></div></li></ol></div>
+<div class="vs-col"><h3>With Bdeo</h3><ol class="chat" aria-label="Conversation with Bdeo"><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:17 PM</time></p><p class="msg">Hello, I have car insurance with your company and I have had a small accident. What should I do?</p></div></li><li class="bubble co"><span class="ic-logo" aria-hidden="true">IC</span><div><p class="who">Insurance company<time>4:18 PM</time></p><p class="msg">Hello. I will send you a link to your mobile right now. Following a simple flow of about 5 minutes, you will take some photographs of your vehicle. Upon completion, the system will tell you if that damage is covered by insurance and how long we estimate the repair will take.</p></div></li><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:19 PM</time></p><p class="msg">Great, it was easy and fast!</p></div></li></ol></div></div>
+</div></section><section class="band"><div class="wrap">
+<div class="sec-head"><p class="label">Research to design</p><h2>How to improve our claim flow by listening to the opinion of our users</h2></div>
+<div class="cols3 lists">
+<div class="prose"><p>Bdeo had a motor claim product, running and with real clients. But this MVP product was created with an external team and without clients research.</p><p style="margin-top:24px">With a better context, Bdeo had time to research with real clients and to redesign motor product to improve it.</p><h3 style="margin-top:40px">👥 We talked with clients to detect possible improvements in our current flow</h3><p>We asked drivers who had never used Bdeo to test our flow.</p></div>
+<div><p class="soft">We recorded screens, measured the number of clicks and the average time it took them to complete the process, and then asked them questions about their experiences.</p><h3 style="margin-top:24px">🧐 How we did this?</h3><ol><li>We selected forty drivers of all ages, sexes, races, and professions.</li><li>We tested the current flow with them.</li><li>We collected the insights and we worked in a new design with improvements.</li><li>We prepared a prototype.</li><li>We selected sixty new drivers of all ages, sexes, races, and professions.</li><li>We tested the new flow with them.</li><li>We identified and grouped the results.</li></ol></div>
+<div><p class="soft">Who did this?<br>PM and PD working together every time.</p><h3 style="margin-top:24px">✨ Discoveries:</h3><ol><li>Many people left the process due to distrust. It was not understood why camera permissions were requested after several images had already been taken.</li><li>Users did not understand how to take images.</li><li>Users cut images for several reasons.</li><li>Help messages about the camera were not being read.</li><li>Users need examples to understand.</li></ol></div>
+</div></div></section><section class="band grey"><div class="wrap">
+<div class="sec-head"><p class="label">What changes do our users need?</p><h2>Example of before and after designs</h2></div>
+<div class="ba">
+<div class="vs-col"><h3>Discovery</h3><div class="prose"><p>Many people left the process due to distrust.</p><p>It was not understood why camera permissions were requested after several images had already been taken.</p><p style="margin-top:20px">We unified the permissions at the beginning of the flow and accompanied them with explanatory screens and clear illustrations, reducing the points of friction to a single moment.</p></div></div>
+<div class="vs-col"><h3>Before</h3><a class="zoom" href="img/flow-before.jpg" target="_blank" rel="noopener" aria-label="Open the full image: Previous flow asking for camera permission after the photos"><img src="img/flow-before.jpg" width="1136" height="550" loading="lazy" alt="Previous flow asking for camera permission after the photos"></a></div>
+<div class="vs-col full"><h3>After</h3><a class="zoom" href="img/flow-after.jpg" target="_blank" rel="noopener" aria-label="Open the full image: Four mobile screens of the new flow: camera permission and location permission requested at the start, each with an explanation"><img src="img/flow-after.jpg" width="2576" height="1060" loading="lazy" alt="Four mobile screens of the new flow: camera permission and location permission requested at the start, each with an explanation"></a></div>
+</div></div></section><section class="band accent"><div class="wrap">
+<div class="sec-head"><p class="label">Data do not lie</p><h2>Results and impact</h2></div>
+<div class="goal"><h3 class="rule-title">Goal 1: Reduce the number of started and unfinished flows</h3>
+<div class="goal-grid">
+<div><h4>Before</h4><p class="sub">Cases created vs cases completed.</p><div class="chart-card"><img src="img/flow-chart-before.jpg" width="1256" height="412" loading="lazy" alt="Line chart of completed cases before the redesign, between 55% and 63% from January to May 2021"></div></div>
+<div><h4>After</h4><p class="sub">Cases created vs cases completed.</p><div class="chart-card"><img src="img/flow-chart-after.jpg" width="1256" height="412" loading="lazy" alt="Line chart of completed cases after the redesign, rising from 64% to about 77% from May to September 2021"></div></div>
+<div class="stat"><p>Users who do NOT accept GPS permissions:</p><p>Old version = 33.73%</p><p>New version = 22.46%</p><p><b>Enhancement = +33.4%</b></p></div>
+<div class="stat"><p>Users who do NOT take at least an image:</p><p>Old version = 4.87%</p><p>New version = 4%</p><p><b>Enhancement = +26.8%</b></p></div>
+</div></div>
+<div class="goal"><h3 class="rule-title">Goal 2: Reduce the number of cropped images that the AI could not process</h3>
+<div class="stats3">
+<div class="stat"><p>Before:</p><p>Cropped images = 30.83%</p><p><b>Cropped cases = 65%</b></p></div>
+<div class="stat"><p>After:</p><p>Cropped images = 15.82%</p><p>Cropped cases = 35.50%</p></div>
+<div class="stat"><p>Enhancement:</p><p><b>Cropped images = 48,7%.</b></p><p><b>Cropped cases = 45,4%</b></p></div>
+</div></div>
+</div></section><section class="band accent join"><div class="wrap"><div class="sec-head"><p class="label">Our final product</p><h2>Users flow</h2></div><a class="zoom" href="img/flow-final.jpg" target="_blank" rel="noopener" aria-label="Open the full image: Final users flow: welcome screen, camera and location permission screens, and photo capture with guidance"><img src="img/flow-final.jpg" width="2576" height="860" loading="lazy" alt="Final users flow: welcome screen, camera and location permission screens, and photo capture with guidance"></a></div></section>
+<div class="wrap case-end"><p class="next-links"><a href="index.html#case-studies"><span class="arr arr-back" aria-hidden="true">←</span> All case studies</a><a href="factorial.html">Next case: Factorial <span class="arr" aria-hidden="true">→</span></a></p></div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap top"><a class="logo" href="index.html"><b>CAP</b><span>Lead Product<br>Designer</span><span class="visually-hidden">, Cristina Arroyo, home</span></a></div>
+  <hr>
+  <div class="wrap bottom">
+    <div>
+      <p>Lead Product Designer · Payments, education, fintech and design systems · Building teams &amp; creating innovative products</p>
+      <div class="social">
+        <a href="https://www.instagram.com/cristinaarroyo_/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-ig"/></svg></a>
+        <a href="https://www.linkedin.com/in/cristina-arroyo/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#i-in"/></svg></a>
+      </div>
+    </div>
+    <p class="contact">crisarroyoprieto@gmail.com<br>+34 618 079 849</p>
+  </div>
+</footer>
+
+
+<script>
+(function () {
+  var btn = document.getElementById('menu-btn'), nav = document.getElementById('nav');
+  btn.addEventListener('click', function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
+})();
+</script>
+<script>
+/* Start every page at the top unless the link points to a section (#...) */
+(function () {
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  function top() { if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+  top();
+  window.addEventListener('DOMContentLoaded', top);
+  window.addEventListener('pageshow', top);
+})();
+</script>
+<script>
+/* CV link: in the Claude viewer, offer the PDF through the downloads capability. On a normal host the link works as is. */
+(function () {
+  var dl = null;
+  try { if (window.claude && claude.use) claude.use('downloads').then(function (d) { dl = d; }).catch(function () {}); } catch (e) {}
+  var toast = null, timer = null;
+  function notify() {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = dl ? 'Your CV is downloading.' : 'Your CV is opening in a new tab.';
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('show'); }, 3500);
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href$=".pdf"]');
+    if (!a) return;
+    notify();
+    if (!dl) return;
+    ev.preventDefault();
+    fetch(a.getAttribute('href')).then(function (r) { return r.blob(); })
+      .then(function (b) { return dl.save({ filename: 'Cristina-Arroyo-CV.pdf', data: b }); })
+      .catch(function () {});
+  });
+})();
+</script>
+<script src="lightbox.js"></script>
+</body>
+</html>

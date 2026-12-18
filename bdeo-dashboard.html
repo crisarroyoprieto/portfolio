@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bdeo dashboard · Cristina Arroyo</title>
+<meta name="description" content="How I redesigned the Bdeo claims dashboard for insurance experts. Average review time down from 7.8 to 5.2 minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="case p-dashboard">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.8h-4z"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html"><b>CAP</b><span>Lead Product<br>Designer</span><span class="visually-hidden">, Cristina Arroyo, home</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+      <ul id="nav-list">
+        <li><a href="about.html">About</a></li>
+        <li><a href="index.html#case-studies" aria-current="page">Case studies</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="intro"><div class="wrap"><div class="cols"><h1 class="t2">Bdeo dashboard: Redesigning a data dashboard</h1><div class="right tx2"><p><b>Bdeo</b> (https://bdeo.io/en/) is a company that builds a <b>Visual Intelligence software</b> to improve the relation between the insurers and the users.</p><p>I arrived at Bdeo to <b>build and lead a design team</b>. Improve all the products, build new products and organize the design team resources.</p><p>A lot of challenges. Let us go to see some of them.</p></div></div><p class="statement">Make AI work for you. Give a quick response to your insured and obtain the necessary data for insurance quickly and with just a few images.</p></div></section><section class="band accent"><div class="wrap">
+<div class="sec-head"><p class="label">The flow before Bdeo</p><h2>This is the challenge that we had to face</h2></div>
+<div class="vs"><div class="vs-col"><h3>Without Bdeo</h3><ol class="chat" aria-label="Conversation without Bdeo"><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:17 PM</time></p><p class="msg">Hello, I have car insurance with your company and I have had a small accident. What should I do?</p></div></li><li class="bubble co"><span class="ic-logo" aria-hidden="true">IC</span><div><p class="who">Insurance company<time>4:18 PM</time></p><p class="msg">Hello. To determine if the insurance covers this damage, an expert must assess the condition of the vehicle. When is it good for you to have the expert visit you? It must be within five days because there is no availability before. Also, it must be before 5 p.m.</p></div></li><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:20 PM</time></p><p class="msg">Oh, wow. Next week I am traveling and, furthermore, my office hours are until 5:30 p.m., so I have to ask for two free hours for this. Is it possible to schedule the appointment for 10 days from now?</p></div></li><li class="bubble co"><span class="ic-logo" aria-hidden="true">IC</span><div><p class="who">Insurance company<time>4:21 PM</time></p><p class="msg">Yes, no problem. In 10 days, the expert will come to the appointment and tell you if the insurance will take care of the repair. If it is not covered, the expert will tell you an approximate cost.</p></div></li></ol></div>
+<div class="vs-col"><h3>With Bdeo</h3><ol class="chat" aria-label="Conversation with Bdeo"><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:17 PM</time></p><p class="msg">Hello, I have car insurance with your company and I have had a small accident. What should I do?</p></div></li><li class="bubble co"><span class="ic-logo" aria-hidden="true">IC</span><div><p class="who">Insurance company<time>4:18 PM</time></p><p class="msg">Hello. I will send you a link to your mobile right now. Following a simple flow of about 5 minutes, you will take some photographs of your vehicle. Upon completion, the system will tell you if that damage is covered by insurance and how long we estimate the repair will take.</p></div></li><li class="bubble"><img src="img/avatar-driver.png" width="112" height="112" alt=""><div><p class="who">Insurance user<time>4:19 PM</time></p><p class="msg">Great, it was easy and fast!</p></div></li></ol></div></div>
+</div></section><section class="band"><div class="wrap">
+<div class="sec-head"><p class="label">Research to design</p><h2>How to improve our expert dashboard by listening to the opinion of our users experts</h2></div>
+<div class="cols3 lists">
+<div class="prose"><p>Bdeo had a motor claim product, running and with real clients. But this MVP product was created with an external team and without clients research.</p><p style="margin-top:24px">With a better context, Bdeo had time to research with real clients and to redesign motor product to improve it.</p><h3 style="margin-top:40px">💬 We talked with clients to detect needs</h3><p>We asked to experts of several companies that describe us their diary work.</p></div>
+<div><h3>❓How we did this?</h3><ol><li>We selected three companies.</li><li>We prepared an interview for the research with three parts:<ul><li>- Journey mapping</li><li>- Shadowing</li><li>- Card sorting</li></ul></li><li>We contacted with claim experts of that companies.</li><li>We tested the interview script with one company.</li><li>We changed the interview script with the identified improvements.</li><li>We conducted the rest of the interviews.</li><li>We identified and grouped the results.</li></ol></div>
+<div><h3>✨ Discoveries:</h3><ol><li>The current alerts are not useful to them. They do not usually check them.</li><li>They find it difficult to find information on the current dashboard.</li><li>The current dashboard contained information that was useless.</li><li>They were missing relevant information.</li><li>They need more functionalities in the dashboard to stop using other tools.</li></ol></div>
+</div></div></section><section class="band grey"><div class="wrap">
+<div class="sec-head"><p class="label">What changes do our users need?</p><h2>Example of before and after designs</h2></div>
+<div class="ba">
+<div class="vs-col"><h3>Need</h3><ol class="chat"><li class="bubble"><img src="img/avatar-expert.png" width="112" height="112" alt=""><div><p class="who">Insurance expert<time>5:12 PM</time></p><p class="msg">I do not use the current alerts. They do not correspond to the alerts I need to read and I do not see them easily on the screen.</p></div></li></ol></div>
+<div class="vs-col"><h3>Before</h3><a class="zoom" href="img/dash-before.jpg" target="_blank" rel="noopener" aria-label="Open the full image: Previous dashboard with seven alerts listed in a pop-up"><img src="img/dash-before.jpg" width="1140" height="740" loading="lazy" alt="Previous dashboard with seven alerts listed in a pop-up"></a></div>
+<div class="vs-col full"><h3>After</h3><a class="zoom" href="img/dash-after.jpg" target="_blank" rel="noopener" aria-label="Open the full image: New dashboard with damage detection and economic estimate alerts shown at the top of the claim"><img src="img/dash-after.jpg" width="2490" height="940" loading="lazy" alt="New dashboard with damage detection and economic estimate alerts shown at the top of the claim"></a></div>
+</div></div></section><section class="band accent"><div class="wrap">
+<div class="sec-head"><p class="label">Data do not lie</p><h2>Results and impact</h2></div>
+<ul class="cards6"><li><p class="muted">Product goal</p><p class="tx2">Our main goal about this product was “<b>to have 5 companies using the new dashboard</b> in december 2022”.<br><b>We did it.</b></p></li><li><p class="muted">Design</p><p class="tx2">The number of clicks on alerts has <b>increased by 267%.</b></p></li><li><p class="muted">Culture</p><p class="tx2">This project was <b>the first of many user research based projects.</b> It meant a change of mentality in the team that began to value research in design.</p></li><li><p class="muted">New functionalities</p><p class="tx2">We added new functionalities asking for our users. Now, users can do the <b>entire</b> simple <b>claims review process on our platform</b>, <b>without the need for external tools.</b></p></li><li><p class="muted">Design</p><p class="tx2">The average time that a user needs to invest in reviewing a claim <b>has been reduced from 7.8 to 5.2 minutes.</b></p></li><li><p class="muted">Next steps</p><p class="tx2">The Bdeo team continues working in research with our clients and <b>adding new features</b>.</p></li></ul>
+</div></section><section class="band deco-top figma-bg"><span class="deco-ring" aria-hidden="true"></span><div class="wrap"><div class="sec-head"><p class="label">Our final product</p><h2>Expert dashboard</h2></div></div><a class="zoom bleed" href="img/dash-final-full.jpg" target="_blank" rel="noopener" aria-label="Open the full image: Full expert dashboard"><img src="img/dash-final-full.jpg" width="2880" height="3900" loading="lazy" alt="Full expert dashboard: vehicle photos, detected damage with costs, claim data, vehicle data, documents and insured person data"></a><div class="wrap"><p class="next-links"><a href="index.html#case-studies"><span class="arr arr-back" aria-hidden="true">←</span> All case studies</a><a href="bdeo-flow.html">Next case: Bdeo flow <span class="arr" aria-hidden="true">→</span></a></p></div></section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap top"><a class="logo" href="index.html"><b>CAP</b><span>Lead Product<br>Designer</span><span class="visually-hidden">, Cristina Arroyo, home</span></a></div>
+  <hr>
+  <div class="wrap bottom">
+    <div>
+      <p>Lead Product Designer · Payments, education, fintech and design systems · Building teams &amp; creating innovative products</p>
+      <div class="social">
+        <a href="https://www.instagram.com/cristinaarroyo_/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-ig"/></svg></a>
+        <a href="https://www.linkedin.com/in/cristina-arroyo/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#i-in"/></svg></a>
+      </div>
+    </div>
+    <p class="contact">crisarroyoprieto@gmail.com<br>+34 618 079 849</p>
+  </div>
+</footer>
+
+
+<script>
+(function () {
+  var btn = document.getElementById('menu-btn'), nav = document.getElementById('nav');
+  btn.addEventListener('click', function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
+})();
+</script>
+<script>
+/* Start every page at the top unless the link points to a section (#...) */
+(function () {
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  function top() { if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+  top();
+  window.addEventListener('DOMContentLoaded', top);
+  window.addEventListener('pageshow', top);
+})();
+</script>
+<script>
+/* CV link: in the Claude viewer, offer the PDF through the downloads capability. On a normal host the link works as is. */
+(function () {
+  var dl = null;
+  try { if (window.claude && claude.use) claude.use('downloads').then(function (d) { dl = d; }).catch(function () {}); } catch (e) {}
+  var toast = null, timer = null;
+  function notify() {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = dl ? 'Your CV is downloading.' : 'Your CV is opening in a new tab.';
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('show'); }, 3500);
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href$=".pdf"]');
+    if (!a) return;
+    notify();
+    if (!dl) return;
+    ev.preventDefault();
+    fetch(a.getAttribute('href')).then(function (r) { return r.blob(); })
+      .then(function (b) { return dl.save({ filename: 'Cristina-Arroyo-CV.pdf', data: b }); })
+      .catch(function () {});
+  });
+})();
+</script>
+<script src="lightbox.js"></script>
+</body>
+</html>

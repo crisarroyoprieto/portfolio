@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedded checkout prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped product, calm and exact; the demo layer is clearly separate
+   IDEA: a hotel booking engine (partner-branded) that hosts an embedded, neutral payment checkout
+   PICTURE: the working flow itself, from dates to booking confirmation
+   COLOUR and TYPE: partner accent #4563CA on the booking steps; the checkout stays neutral (Gray 1 #1E1E31); Fira Sans
+   LAYOUT: demo bar on top; booking steps centred; checkout as checkout column + reservation panel; one column on mobile */
+:root{color-scheme:light;--ink:#1E1E31;--ink2:#515164;--soft:#686868;--mute:#939393;--line:#DADAE3;--line2:#B9B9C6;--bg:#F4F5F8;--grey:#EDEDF1;--tint:#F6F6F8;--accent:#4563CA;--accentbg:#EEF3FF;--info:#E8F0FE;--err:#C0262D;--errbg:#FDEEEF;--ok:#2E9B47;--font:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hidden{display:none!important}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:600}
+
+/* demo layer */
+.demo{position:sticky;top:0;z-index:45;background:var(--ink);color:#fff;font-size:14px}
+.demo__in{max-width:1320px;margin:0 auto;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.demo__tag{font-weight:600}.demo__tag small{font-weight:400;color:#C9C9D6;margin-left:6px}
+.demo__grp{display:flex;align-items:center;gap:8px}.demo__lbl{color:#C9C9D6}
+.seg{display:inline-flex;flex-wrap:wrap;background:#34344A;border-radius:8px;padding:3px}
+.seg button{border:0;background:none;color:#E3E3EC;padding:6px 10px;min-height:32px;border-radius:6px;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:500}
+.dbtn{border:1px solid #5B5B74;background:none;color:#fff;border-radius:8px;padding:6px 12px;min-height:38px;font-size:14px}
+.dbtn:hover{background:#34344A}
+.spacer{flex:1}
+
+/* stage and device */
+.stage{padding:24px max(2vw,10px) 48px}
+.canvas{max-width:1320px;margin:0 auto;background:var(--grey);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:760px}
+body.mobile .canvas{max-width:390px;border:8px solid var(--ink);border-radius:30px}
+.about{max-width:1320px;margin:14px auto 0;font-size:14px;color:var(--ink2)}
+
+/* booking engine chrome (partner brand) */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500}
+.brand__mark{width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+.hdr__r{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+.hdr__cur{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;background:#fff}
+body.mobile .hdr__lang{display:none}
+.steps{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px 8px}
+.steps ol{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:1100px}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--soft);position:relative}
+.steps li::before{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:var(--line);z-index:0}
+.steps li:first-child::before{display:none}
+.steps li.done::before,.steps li.cur::before{background:var(--accent)}
+.steps button{all:unset;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;z-index:1;cursor:default}
+.steps li.done button{cursor:pointer}
+.steps li.done button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.steps .dot{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600}
+.steps li.done .dot{border-color:var(--accentbg);background:var(--accentbg);color:var(--accent)}
+.steps li.cur .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps li.cur{color:var(--ink);font-weight:500}
+body.mobile .steps .lbl{display:none}body.mobile .steps li.cur .lbl{display:block}
+@media(max-width:600px){.steps .lbl{display:none}.steps li.cur .lbl{display:block}}
+
+.screen{padding:28px 24px 48px}
+.wrap{max-width:740px;margin:0 auto}
+.wrap--wide{max-width:900px}
+.title{font-size:24px;text-align:center;margin:0 0 20px}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px}
+.box+.box,.box+.btnrow,.mt{margin-top:16px}
+.bp{min-height:44px;border:0;border-radius:6px;background:var(--accent);color:#fff;font-weight:500;padding:0 18px}
+.bp:hover{filter:brightness(1.08)}
+.bp:disabled{opacity:.45;cursor:not-allowed}
+.bs{min-height:40px;border:1px solid var(--accent);border-radius:6px;background:#fff;color:var(--accent);font-weight:500;padding:0 14px}
+.bs[aria-pressed=true]{background:var(--accentbg)}
+.bg{min-height:36px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:14px;padding:0 12px}
+.btnrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lnk{border:0;background:none;color:var(--ink);text-decoration:underline;padding:0;font-size:14px}
+
+/* step 1 */
+.hero{position:relative;min-height:560px;display:grid;place-items:center;padding:24px;overflow:hidden;background:linear-gradient(180deg,#F7C98B 0%,#F1A86E 38%,#C97A63 62%,#6E7FA8 100%)}
+.hero svg{position:absolute;inset:auto 0 0 0;width:100%;height:62%}
+.search{position:relative;width:min(340px,100%);background:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(30,30,49,.25);padding:14px}
+.search .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.search hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.fl{display:block;font-size:13px;margin-bottom:4px;color:var(--ink2)}
+.inp{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:16px}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #C9D4F5}
+.step{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;border:1px solid var(--line2);border-radius:6px;min-height:44px}
+.step button{border:0;background:none;font-size:20px;min-height:42px}
+.step button:disabled{color:var(--line2);cursor:not-allowed}
+.step output{text-align:center}
+.promo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:none;min-height:40px}
+.full{width:100%}
+
+/* summary bar */
+.sbar{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:start;font-size:14px}
+.sbar b{display:block;font-weight:500}
+body.mobile .sbar{grid-template-columns:1fr auto}body.mobile .sbar>div:nth-child(2){grid-column:1}
+/* room art */
+.art{display:block;width:100%;aspect-ratio:16/9;border-radius:4px}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+body.mobile .rooms{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.rooms{grid-template-columns:minmax(0,1fr)}}
+.room{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.room h3{font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2)}
+.price{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:auto}
+.price small{display:block;font-size:12px;color:var(--soft)}
+.price b{font-size:22px;font-weight:500}
+/* step 3 */
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+body.mobile .rhead,body.mobile .two{grid-template-columns:minmax(0,1fr)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px;align-items:start}
+@media(max-width:700px){.rhead,.two{grid-template-columns:minmax(0,1fr)}}
+.sub{font-size:18px;text-align:center;margin:0 0 10px}
+.addon{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.addon:last-child{border:0}
+.addon .ic{width:84px;height:84px;border-radius:6px;display:grid;place-items:center;font-size:30px}
+.addon b{display:block;font-weight:500}
+.addon p{margin:2px 0 6px;font-size:14px;color:var(--ink2)}
+.rate{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rate:last-child{border:0}
+.rate b{display:block;font-weight:500}
+.rate p{margin:2px 0 8px;font-size:14px;color:var(--ink2)}
+.rate .amt{font-size:22px;font-weight:500}
+.rate small{font-size:12px;color:var(--soft)}
+/* step 4 */
+.sumroom{display:grid;grid-template-columns:220px 1fr auto;gap:16px;align-items:start}
+body.mobile .sumroom{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.sumroom{grid-template-columns:minmax(0,1fr)}}
+.sumroom ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;color:var(--ink2);display:grid;gap:4px}
+.qty{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.qty button{width:36px;height:36px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:18px}
+.line{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+.line span:last-child,.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.line--muted{color:var(--soft)}
+.line--grand{font-size:18px;font-weight:500;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+
+/* checkout page: SDK (neutral, invariant) + reservation panel */
+.co{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:760px}
+body.mobile .co{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.co{grid-template-columns:minmax(0,1fr)}}
+.co__sdk{background:#fff;padding:32px clamp(16px,3vw,40px) 0}
+.co__side{padding:32px clamp(16px,3vw,40px)}
+.sdk{max-width:560px;margin-left:auto}
+body.mobile .sdk{margin:0}
+.sdk h2{font-size:18px;margin:28px 0 12px}
+.scard{border:1px solid var(--line);border-radius:6px;padding:18px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--ink2);padding:3px 0}
+.kv--big{font-size:18px;font-weight:600;color:var(--ink)}
+.kv span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:28px 0 12px}
+.h2row h2{margin:0}
+.h2row a{font-size:14px;color:var(--ink2)}
+.curr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.curr button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line2);border-radius:6px;background:#fff;padding:12px;min-height:60px}
+.curr button[aria-pressed=true]{border:2px solid var(--ink);padding:11px;background:var(--tint)}
+.curr .sym{width:24px;height:24px;border-radius:4px;background:var(--tint);display:grid;place-items:center;font-size:13px;flex:none}
+.curr b{display:block;font-weight:500}
+.curr small{color:var(--soft);font-size:12px;white-space:nowrap}
+.curr .badge{margin-left:auto;font-size:14px;color:var(--ink2)}
+body.mobile .curr{grid-template-columns:minmax(0,1fr)}
+.pinfo{display:flex;gap:8px;font-size:12.5px;line-height:1.45;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-top:10px}
+.pinfo svg{flex:none;margin-top:2px}
+.wallets{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:12px}
+.wbtn{min-height:44px;border:1px solid var(--line2);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;gap:3px;font-size:18px;font-weight:500}
+.wbtn:hover{background:var(--tint)}
+.wbtn svg{height:18px;width:auto}
+.pp{font-weight:700;font-style:italic}
+.wrap-legal{font-size:12.5px;color:var(--ink2);text-align:center;margin:8px 0 0}
+.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px;margin:12px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.pm{border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.pm__item+.pm__item{border-top:1px solid var(--line2)}
+.pm__item.on{border:1.5px solid var(--ink);margin:-1px}
+.pm__head{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px;background:#fff}
+.pm__item.on .pm__head{background:var(--grey);border-bottom:1px solid var(--ink)}
+.pm__radio{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #8A8A9C;display:grid;place-items:center;background:#fff}
+.pm__item.on .pm__radio{border-color:var(--ink);background:var(--ink)}
+.pm__item.on .pm__radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.pm__info{flex:1}.pm__info b{display:block;font-weight:400}.pm__info small{color:var(--soft);font-size:14px}
+.tag{flex:none;font-size:10px;font-weight:700;border-radius:3px;padding:3px 5px}
+.pm__body{padding:14px 16px 18px}
+.brands{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.brands span{font-size:9.5px;font-weight:700;border-radius:3px;padding:3px 5px;color:#fff}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+body.mobile .form.stack1{grid-template-columns:minmax(0,1fr)}
+@media(max-width:560px){.form.stack1{grid-template-columns:minmax(0,1fr)}}
+.c2{grid-column:1/-1}
+.field label{display:block;font-size:14px;margin-bottom:5px}
+.input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:16px}
+.input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px #D7D7E2}
+.input[aria-invalid=true]{border-color:var(--err)}
+.ferr{color:var(--err);font-size:13px;margin-top:4px}
+.phone{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.infob{display:flex;gap:10px;font-size:14px;color:var(--ink2);background:var(--info);border-radius:6px;padding:12px}
+.infob svg{flex:none;margin-top:2px}
+.sbanner{margin-bottom:8px;font-size:15px;color:var(--ink)}
+.trust{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--ink2);background:var(--grey);border-radius:6px;padding:9px;margin-top:12px}
+.billing{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px 14px}
+body.mobile .billing{grid-template-columns:minmax(0,1fr)}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:28px calc(-1*clamp(16px,3vw,40px)) 0;padding:14px clamp(16px,3vw,40px) 16px;z-index:5}
+.foot__in{max-width:560px;margin-left:auto}
+body.mobile .foot__in{margin:0}
+.pay{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:6px;background:var(--ink);color:#fff;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px}
+.pay:disabled{background:#E3E3EA;color:#9C9CAD;cursor:not-allowed}
+.pay.busy{background:var(--ink2);cursor:progress}
+.foot__legal{text-align:center;font-size:12.5px;margin:8px 0 0}
+.alert{display:flex;gap:10px;align-items:flex-start;background:var(--errbg);border:1px solid #F2B8BC;color:#7A1419;border-radius:6px;padding:12px 14px;margin-top:12px;font-size:15px}
+.alert b{display:block}.alert svg{flex:none;margin-top:2px}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.side{max-width:470px;display:grid;gap:12px}
+body.mobile .side{max-width:none}
+.side .scard{background:#fff;border:0}
+.side ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}
+.side h3{font-size:18px;margin-bottom:10px}
+.acc{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:#fff;border-radius:6px;padding:18px;font-size:16px;min-height:56px}
+.back-link{border:0;background:none;display:flex;align-items:center;gap:6px;justify-self:center;min-height:44px;font-size:15px}
+
+/* dialogs */
+.back{position:fixed;inset:0;z-index:50;background:rgba(30,30,49,.55);display:grid;place-items:center;padding:16px}
+.dlg{width:min(420px,100%);background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.dlg__hd{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+.dlg__hd h2{font-size:17px}
+.x{border:0;background:none;font-size:15px;color:var(--accent);min-height:44px;padding:0 6px}
+.dlg__bd{padding:16px 18px}
+.sim{font-size:12px;color:var(--soft);text-align:center;padding:8px;background:var(--tint);border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row span:first-child{color:var(--soft)}
+.row--total{font-weight:600;border:0;font-size:17px}
+.bank{border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.bank__name{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:10px}
+.bank__logo{width:28px;height:28px;border-radius:6px;background:#2F6E5B;color:#fff;display:grid;place-items:center;font-size:13px}
+.b1{min-height:44px;border-radius:6px;border:0;background:var(--ink);color:#fff;padding:0 16px;font-weight:500}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.hint{font-size:13px;color:var(--soft);margin:8px 0 0}
+.done{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0 4px;font-weight:600}
+.tick{width:48px;height:48px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center}
+
+/* confirmation */
+.confirm{text-align:center;padding:40px 24px 64px}
+.confirm .tick{margin:0 auto 14px;width:56px;height:56px}
+.confirm h1{font-size:24px;margin-bottom:8px}
+.confirm p{color:var(--ink2);margin:0 auto 18px;max-width:52ch;font-size:15px}
+.strip{display:grid;grid-template-columns:1.1fr 1.3fr 1.2fr 1fr;gap:12px;background:#fff;border-radius:6px;max-width:760px;margin:24px auto 0;text-align:left;padding:14px 16px;font-size:14px}
+.strip small{display:block;color:var(--soft);font-size:13px}
+.strip div:last-child{text-align:right}
+body.mobile .strip{grid-template-columns:minmax(0,1fr)}body.mobile .strip div:last-child{text-align:left}
+@media(max-width:640px){.strip{grid-template-columns:minmax(0,1fr)}.strip div:last-child{text-align:left}}
+/* partner branding hooks for the checkout (invariant parts keep their behaviour) */
+:root{--brand:#1E1E31;--r:6px;--bfont:var(--font)}
+.sdk{font-family:var(--bfont)}
+.sdk .scard,.sdk .curr button,.sdk .wbtn,.sdk .pm,.sdk .input,.sdk .pay,.sdk .trust,.sdk .pinfo,.sdk .infob{border-radius:var(--r)}
+.sdk .pay:not(:disabled):not(.busy){background:var(--brand)}
+.sdk .pm__item.on{border-color:var(--brand)}.sdk .pm__item.on .pm__head{border-bottom-color:var(--brand)}
+.sdk .pm__item.on .pm__radio{border-color:var(--brand);background:var(--brand)}
+.sdk .curr button[aria-pressed=true]{border-color:var(--brand)}
+.sdk .input:focus{border-color:var(--brand)}.sdk .check input{accent-color:var(--brand)}
+/* configuration drawer */
+.cfg{position:fixed;top:var(--dh,64px);right:0;bottom:0;width:min(370px,100%);z-index:40;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(30,30,49,.12);overflow-y:auto;padding:0 20px 28px;font-size:15px}
+.cfg[hidden]{display:none}
+body.cfg-open .stage{margin-right:370px}
+@media(max-width:1100px){body.cfg-open .stage{margin-right:0}}
+.cfg__hd{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;border-bottom:1px solid var(--line);z-index:1}
+.cfg__hd h2{font-size:18px}
+.cfg__intro{color:var(--ink2);font-size:14px;margin:12px 0 4px}
+.cfg fieldset{border:0;border-top:1px solid var(--line);margin:14px 0 0;padding:14px 0 0}
+.cfg legend{font-weight:600;padding:0;margin-bottom:8px;float:left;width:100%}
+.cfg legend+*{clear:both}
+.opt{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--ink);margin:0;flex:none}
+.opt input:disabled+span{color:var(--mute)}
+.opt--sub{padding-left:28px}
+.cfg__note{font-size:13px;color:var(--ink2);margin:6px 0 0}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.sw input[type=color]{width:44px;height:36px;border:1px solid var(--line2);border-radius:6px;padding:2px;background:#fff}
+.cfg select{width:100%;min-height:40px;border:1px solid var(--line2);border-radius:6px;padding:6px 10px;background:#fff}
+.cfg .seg2{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.cfg .seg2 button{flex:1;border:0;background:#fff;min-height:38px;font-size:14px}
+.cfg .seg2 button+button{border-left:1px solid var(--line2)}
+.cfg .seg2 button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lbl2{display:block;font-size:13px;color:var(--ink2);margin:12px 0 6px}
+.lock{background:var(--tint);border-radius:8px;padding:12px 14px;margin-top:16px}
+.lock h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.lock ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink2);display:grid;gap:4px}
+.contrast{display:flex;gap:8px;align-items:flex-start;background:#FFF6E0;border-radius:6px;padding:8px 10px;font-size:13px;margin-top:10px}
+.dbtn[aria-expanded=true]{background:#fff;color:var(--ink)}
+.demo :focus-visible{outline-color:#fff}
+.inp:focus,.input:focus{outline:2px solid var(--ink);outline-offset:1px}.sdk .input:focus{outline-color:var(--brand)}
+@media(max-width:700px){.demo{position:static}.demo__view{display:none!important}.demo__in{gap:8px 10px}.cfg{top:0;z-index:46}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="demo" role="region" aria-label="Prototype controls">
+  <div class="demo__in">
+    <span class="demo__tag">Portfolio prototype<small>No real payments. Any test data works.</small></span>
+    <span class="spacer"></span>
+    <div class="demo__grp"><span class="demo__lbl" id="lblOut">Card result</span>
+      <div class="seg" role="group" aria-labelledby="lblOut" id="outcome">
+        <button type="button" data-v="approved" aria-pressed="false">Approved</button><button type="button" data-v="3ds" aria-pressed="true">3D Secure</button><button type="button" data-v="declined" aria-pressed="false">Declined</button>
+      </div></div>
+    <div class="demo__grp demo__view"><span class="demo__lbl" id="lblV">View</span>
+      <div class="seg" role="group" aria-labelledby="lblV" id="viewMode">
+        <button type="button" data-v="desktop" aria-pressed="true">Desktop</button><button type="button" data-v="mobile" aria-pressed="false">Mobile</button>
+      </div></div>
+    <button class="dbtn" type="button" id="cfgBtn" aria-expanded="false" aria-controls="cfg">Partner configuration</button>
+    <button class="dbtn" type="button" id="skipBtn">Skip to checkout</button>
+    <button class="dbtn" type="button" id="fillBtn">Fill test data</button>
+    <button class="dbtn" type="button" id="resetBtn">Start again</button>
+  </div>
+</div>
+
+<div class="stage">
+<main class="canvas" id="canvas">
+  <header class="hdr">
+    <div class="brand"><span class="brand__mark" aria-hidden="true">DH</span>Demo Hotel</div>
+    <div class="hdr__r"><span class="hdr__lang">EN-GB</span><span class="hdr__cur" id="hdrCur">EUR</span></div>
+  </header>
+  <nav class="steps" id="steps" aria-label="Booking steps"><ol></ol></nav>
+
+  <!-- 1 Dates -->
+  <section class="screen hero" data-s="1" aria-labelledby="h1">
+    <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="900" cy="70" r="46" fill="#FFE6B5" opacity=".9"/>
+      <path d="M0 260 L80 260 L80 200 L130 170 L180 200 L180 250 L260 250 L260 150 L290 150 L290 110 L320 90 L350 110 L350 150 L380 150 L380 240 L470 240 L470 190 L560 190 L560 130 L600 100 L640 130 L640 230 L740 230 L740 170 L800 140 L860 170 L860 240 L960 240 L960 180 L1020 180 L1020 120 L1060 120 L1060 230 L1200 230 L1200 400 L0 400 Z" fill="#7B4E57" opacity=".85"/>
+      <path d="M0 310 C200 290 400 330 600 305 C800 280 1000 320 1200 300 L1200 400 L0 400 Z" fill="#4E5F8C"/>
+      <path d="M0 345 C220 330 420 360 640 340 C860 320 1020 355 1200 340 L1200 400 L0 400 Z" fill="#33426B"/>
+      <g fill="#FFD9A0" opacity=".8"><rect x="300" y="160" width="8" height="12"/><rect x="320" y="160" width="8" height="12"/><rect x="580" y="150" width="8" height="12"/><rect x="600" y="150" width="8" height="12"/><rect x="790" y="180" width="8" height="12"/><rect x="1030" y="140" width="8" height="12"/></g>
+    </svg>
+    <h1 id="h1" class="sr" tabindex="-1">Find your stay</h1>
+    <form class="search" id="searchForm">
+      <div class="row2">
+        <div><label class="fl" for="arr">Arrival</label><input class="inp" type="date" id="arr"></div>
+        <div><label class="fl" for="dep">Departure</label><input class="inp" type="date" id="dep"></div>
+      </div>
+      <div class="ferr hidden" id="dateErr">Departure must be after arrival</div>
+      <hr>
+      <div class="row2">
+        <div><span class="fl" id="lAd">Adults</span><div class="step" role="group" aria-labelledby="lAd"><button type="button" data-k="adults" data-d="-1" aria-label="Fewer adults">−</button><output data-o="adults"></output><button type="button" data-k="adults" data-d="1" aria-label="More adults">+</button></div></div>
+        <div><span class="fl" id="lCh">Children (0–18 yrs)</span><div class="step" role="group" aria-labelledby="lCh"><button type="button" data-k="children" data-d="-1" aria-label="Fewer children">−</button><output data-o="children"></output><button type="button" data-k="children" data-d="1" aria-label="More children">+</button></div></div>
+      </div>
+      <hr>
+      <button class="promo" type="button" id="promoBtn" aria-expanded="false">⊞ Add promotional code</button>
+      <div class="hidden" id="promoBox"><label class="fl" for="promo">Promotional code</label><input class="inp" id="promo"></div>
+      <button class="bp full mt" type="submit">Next</button>
+    </form>
+  </section>
+
+  <!-- 2 Categories -->
+  <section class="screen hidden" data-s="2" aria-labelledby="h2">
+    <div class="wrap wrap--wide">
+      <h1 class="title" id="h2" tabindex="-1">Select category</h1>
+      <div class="box sbar" data-sbar></div>
+      <div class="rooms" id="rooms"></div>
+    </div>
+  </section>
+
+  <!-- 3 Rates -->
+  <section class="screen hidden" data-s="3" aria-labelledby="h3">
+    <div class="wrap wrap--wide">
+      <h1 class="title" id="h3" tabindex="-1">Select rate</h1>
+      <div class="box sbar" data-sbar></div>
+      <div class="box rhead mt" id="rhead"></div>
+      <div class="two">
+        <div><h2 class="sub">Enhance your stay</h2><div class="box" id="addons"></div></div>
+        <div>
+          <h2 class="sub">Occupancy</h2>
+          <div class="box"><span class="fl" id="lAd2">Adults</span><div class="step" role="group" aria-labelledby="lAd2"><button type="button" data-k="adults" data-d="-1" aria-label="Fewer adults">−</button><output data-o="adults"></output><button type="button" data-k="adults" data-d="1" aria-label="More adults">+</button></div>
+            <span class="fl mt" id="lCh2" style="margin-top:10px">Children (0–18 yrs)</span><div class="step" role="group" aria-labelledby="lCh2"><button type="button" data-k="children" data-d="-1" aria-label="Fewer children">−</button><output data-o="children"></output><button type="button" data-k="children" data-d="1" aria-label="More children">+</button></div></div>
+          <h2 class="sub mt" style="margin-top:20px">Rates</h2>
+          <div class="box" id="rates"></div>
+        </div>
+      </div>
+      <div class="btnrow mt"><button class="bg" type="button" data-go="2">← Back to categories</button></div>
+    </div>
+  </section>
+
+  <!-- 4 Summary -->
+  <section class="screen hidden" data-s="4" aria-labelledby="h4">
+    <div class="wrap wrap--wide">
+      <h1 class="title" id="h4" tabindex="-1">Summary</h1>
+      <div class="box sumroom" id="sumroom"></div>
+      <div class="box mt" id="sumtot"></div>
+      <div class="btnrow mt"><button class="bg" type="button" data-go="3">← Back</button><button class="bp" type="button" data-go="5">Continue</button></div>
+    </div>
+  </section>
+
+  <!-- 5 Checkout: neutral embedded checkout (left) + partner reservation panel (right) -->
+  <section class="co hidden" data-s="5" aria-labelledby="h5">
+    <div class="co__sdk">
+      <div class="sdk" id="sdk">
+        <h1 class="sr" id="h5" tabindex="-1">Checkout</h1>
+        <div class="infob sbanner hidden" id="banner" role="status"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#4563CA" stroke-width="1.5"/><path d="M8 7v4.5M8 4.6v.4" stroke="#4563CA" stroke-width="1.6" stroke-linecap="round"/></svg><span><b id="bTitle"></b><br><span id="bText"></span></span></div>
+        <div data-paynow>
+        <div class="scard">
+          <div class="kv kv--big"><span>You will pay</span><span id="ypay"></span></div>
+          <div id="fxRows"><div class="kv"><span>In hotel currency</span><span id="ypayEur"></span></div><div class="kv"><span>Exchange rate</span><span>1.00 EUR = 1.08 USD</span></div></div>
+        </div>
+
+        <div id="modCurr">
+        <div class="h2row"><h2 id="hCurr">Currency selection</h2><button class="lnk" type="button" id="updCur">Update your currency</button></div>
+        <div class="curr" role="group" aria-labelledby="hCurr" id="curr">
+          <button type="button" data-c="EUR" aria-pressed="true"><span class="sym" aria-hidden="true">€</span><span><b>EUR</b><small id="cEUR"></small></span><span class="badge">Property</span></button>
+          <button type="button" data-c="USD" aria-pressed="false"><span class="sym" aria-hidden="true">$</span><span><b>USD</b><small id="cUSD"></small></span></button>
+        </div>
+        <div class="pinfo"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#515164" stroke-width="1.5"/><path d="M8 7v4.5M8 4.6v.4" stroke="#515164" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>Price info:</b> Taxes and any applicable fees are already included in total. Price shown is calculated using our current exchange rate which, including fees, is 3% higher than the European Central Bank's rate. Fees included allow you to pay in your own currency. Fluctuations in the exchange rate may result in a slightly different final charge.</span></div>
+        </div>
+
+        </div>
+        <h2 id="hPay">Payment method</h2>
+        <div id="modExpress">
+        <div class="wallets" id="wallets"></div>
+        <p class="wrap-legal">By continuing, I agree to the <a href="#hPay">Property Privacy Policy</a> and <a href="#hPay">Terms and Conditions.</a></p>
+        <div class="or">Or</div>
+        </div>
+
+        <div class="pm" role="radiogroup" aria-labelledby="hPay" id="pm">
+          <div class="pm__item" data-m="card">
+            <div class="pm__head" role="radio" aria-checked="false" tabindex="0"><span class="pm__radio" aria-hidden="true"></span><span class="pm__info"><b>Credit or debit card</b></span><svg width="24" height="18" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="3" fill="none" stroke="#515164" stroke-width="1.6"/><path d="M1 7h24" stroke="#515164" stroke-width="1.6"/></svg></div>
+            <div class="pm__body hidden">
+              <div class="brands" role="img" aria-label="Accepted cards: American Express, Diners Club, Discover, Visa, Maestro, Mastercard"><span style="background:#2E77BC">AMEX</span><span style="background:#0079BE">DINERS</span><span style="background:#A85400">DISCOVER</span><span style="background:#1A1F71">VISA</span><span style="background:#2B6FB6">MAESTRO</span><span style="background:#EB001B">MC</span></div>
+              <div class="form stack1">
+                <div class="field c2"><label for="ccname">Full name on the card *</label><input class="input" id="ccname" autocomplete="cc-name"><div class="ferr hidden" id="ccname-e">Enter the name on the card</div></div>
+                <div class="field c2"><label for="ccnum">Card Number *</label><input class="input" id="ccnum" inputmode="numeric" autocomplete="cc-number"><div class="ferr hidden" id="ccnum-e">Enter a valid card number</div></div>
+                <div class="field"><label for="ccexp">Expiration (MM/YY) *</label><input class="input" id="ccexp" inputmode="numeric" autocomplete="cc-exp"><div class="ferr hidden" id="ccexp-e">Enter a valid date</div></div>
+                <div class="field"><label for="cccvc">CVV *</label><input class="input" id="cccvc" inputmode="numeric" maxlength="4" autocomplete="cc-csc"><div class="ferr hidden" id="cccvc-e">Enter 3 or 4 digits</div></div>
+                <div class="c2"><label class="check"><input type="checkbox" id="save">Securely save my card details</label></div>
+              </div>
+            </div>
+          </div>
+          <div class="pm__item" data-m="sepa">
+            <div class="pm__head" role="radio" aria-checked="false" tabindex="-1"><span class="pm__radio" aria-hidden="true"></span><span class="pm__info"><b>SEPA Direct Debit</b><small>Requires bank account in EUR</small></span><span class="tag" style="background:#10298E;color:#fff" aria-hidden="true">SEPA</span></div>
+            <div class="pm__body hidden"><div class="form">
+              <div class="field c2"><label for="iban">IBAN *</label><input class="input" id="iban" autocomplete="off"><div class="ferr hidden" id="iban-e">Enter a valid IBAN</div></div>
+              <div class="c2 infob"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#4563CA" stroke-width="1.5"/><path d="M8 7v4.5M8 4.6v.4" stroke="#4563CA" stroke-width="1.6" stroke-linecap="round"/></svg><span>By selecting SEPA Direct Debit, you authorize the property to initiate a one-time payment from your bank account. Please ensure your account has enough funds to complete the transaction.</span></div>
+              <div class="c2"><a href="#hPay" style="font-size:14px">SEPA Direct Debit Terms and Conditions</a></div>
+            </div></div>
+          </div>
+          <div class="pm__item" data-m="ideal">
+            <div class="pm__head" role="radio" aria-checked="false" tabindex="-1"><span class="pm__radio" aria-hidden="true"></span><span class="pm__info"><b>iDEAL | Wero</b><small>Requires bank account in NL</small></span><span class="tag" style="background:#FFF08A;color:#1E1E31" aria-hidden="true">WERO</span></div>
+            <div class="pm__body hidden"><div class="form">
+              <div class="field c2"><label for="iname">Full name *</label><input class="input" id="iname" autocomplete="name"><div class="ferr hidden" id="iname-e">Enter your full name</div></div>
+              <div class="c2 infob"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#4563CA" stroke-width="1.5"/><path d="M8 7v4.5M8 4.6v.4" stroke="#4563CA" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>We'll redirect you to iDEAL</b><br>Make sure to complete all necessary steps.</span></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="trust"><svg width="13" height="17" viewBox="0 0 14 18" aria-hidden="true"><rect x="1" y="7" width="12" height="10" rx="2" fill="#1E1E31"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#1E1E31" stroke-width="1.8"/></svg><span id="trustTxt">Secure payment</span></div>
+
+        <h2 id="hGuest">Guest information</h2>
+        <div class="form stack1" role="group" aria-labelledby="hGuest">
+          <div class="field"><label for="fname">First name *</label><input class="input" id="fname" autocomplete="given-name"><div class="ferr hidden" id="fname-e">Enter your first name</div></div>
+          <div class="field"><label for="lname">Last name *</label><input class="input" id="lname" autocomplete="family-name"><div class="ferr hidden" id="lname-e">Enter your last name</div></div>
+          <div class="field"><label for="phone">Phone number *</label><div class="phone"><select class="input" id="cc" aria-label="Country code"><option>🇪🇸 +34</option><option>🇦🇹 +43</option><option>🇬🇧 +44</option><option>🇩🇪 +49</option><option>🇺🇸 +1</option></select><input class="input" id="phone" inputmode="tel" autocomplete="tel-national"></div><div class="ferr hidden" id="phone-e">Enter a phone number</div></div>
+          <div class="field"><label for="email">Email *</label><input class="input" id="email" type="email" autocomplete="email"><div class="ferr hidden" id="email-e">Enter a valid email</div></div>
+        </div>
+
+        <div id="modBill">
+        <h2 id="hBill">Billing information</h2>
+        <div class="billing" role="group" aria-labelledby="hBill">
+          <div class="field"><label for="country">Country</label><select class="input" id="country"><option>Spain</option><option>Austria</option><option>Germany</option><option>Netherlands</option><option>United Kingdom</option><option>United States</option></select></div>
+          <div class="field"><label for="addr">Address</label><input class="input" id="addr" autocomplete="street-address"></div>
+        </div>
+        <button class="lnk" type="button" style="margin-top:8px" id="manualAddr">Enter address manually</button>
+        </div>
+
+        <div class="foot">
+          <div class="foot__in">
+            <label class="check" id="modMkt"><input type="checkbox" id="mkt">I'd like to occasionally receive marketing emails from Demo Hotel.</label>
+            <div id="alert" class="alert hidden" role="alert" tabindex="-1"></div>
+            <button class="pay" id="payBtn" type="button" disabled>Pay <span id="payAmt"></span></button>
+            <p class="foot__legal"><a href="#hPay">Property Privacy Policy</a> and <a href="#hPay">Terms and Conditions.</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="co__side">
+      <div class="side">
+        <div class="scard">
+          <div class="kv kv--big"><span id="sPayLbl">You will pay</span><span id="sPay"></span></div>
+          <div class="kv" style="justify-content:flex-end;font-size:13px" id="sPayAlt"></div>
+          <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:13px;color:var(--ink2)">Price info
+            <ul><li>Price includes taxes and fees related to the selected rate.</li><li>Price is shown in the currency of the property. Your card issuer may charge you a foreign transaction fee which is not reflected in the above price.</li></ul></div>
+        </div>
+        <div class="scard"><h3>Your reservation details</h3>
+          <div class="kv" style="color:var(--ink)"><span id="sRoom"></span><span id="sRoomAmt"></span></div>
+          <div style="font-size:13px;color:var(--soft)" id="sDates"></div>
+          <div class="kv kv--big" style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:16px"><span>Total</span><span id="sTotal"></span></div>
+        </div>
+        <button class="acc" type="button" aria-expanded="false" id="contactAcc">Contact us <span aria-hidden="true">⌄</span></button>
+        <div class="scard hidden" id="contactBox" style="font-size:14px;color:var(--ink2)">Demo Hotel · Calle de Ejemplo 1, Madrid · hello@demohotel.example</div>
+        <button class="back-link" type="button" data-go="4">‹ Back to summary</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 Confirmation -->
+  <section class="confirm hidden" data-s="6" aria-labelledby="h6">
+    <div class="tick" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1 id="h6" tabindex="-1">Booking complete</h1>
+    <p>You will receive a confirmation email with booking and payment details soon.</p>
+    <button class="bp" type="button" id="againBtn">Book another stay</button>
+    <div class="strip">
+      <div><b id="cfRoom"></b><small id="cfMethod"></small></div>
+      <div>Arrival – Departure<small id="cfDates"></small></div>
+      <div>Confirmation number<small id="cfNum"></small></div>
+      <div>Amount<small id="cfAmt"></small></div>
+    </div>
+  </section>
+</main>
+<footer><p class="about">Sample hotel, rooms, prices and bank screens. Built with Claude from my own designs for an embedded payment checkout.</p></footer>
+</div>
+
+<aside class="cfg" id="cfg" aria-labelledby="cfgTitle" hidden>
+  <div class="cfg__hd"><h2 id="cfgTitle">Partner configuration</h2><button class="x" type="button" id="cfgClose">Close</button></div>
+  <p class="cfg__intro">Each partner sets up the checkout for its own product. It is configurable where it should be, and invariant where it must be.</p>
+  <fieldset><legend>Payment policy</legend>
+    <label class="opt"><input type="radio" name="pol" value="now" checked><span>Pay now</span></label>
+    <label class="opt"><input type="radio" name="pol" value="later"><span>Pay later (shows a banner)</span></label>
+    <label class="opt"><input type="radio" name="pol" value="preauth"><span>Preauthorization (shows a banner)</span></label>
+  </fieldset>
+  <fieldset><legend>Modules</legend>
+    <label class="opt"><input type="checkbox" data-cfg="multicurrency" checked><span>Multicurrency</span></label>
+    <label class="opt"><input type="checkbox" data-cfg="express" checked><span>Express checkout</span></label>
+    <label class="opt opt--sub"><input type="checkbox" data-wallet-cfg="apple" checked><span>Apple Pay</span></label>
+    <label class="opt opt--sub"><input type="checkbox" data-wallet-cfg="google"><span>Google Pay</span></label>
+    <label class="opt opt--sub"><input type="checkbox" data-wallet-cfg="paypal" checked><span>PayPal</span></label>
+    <label class="opt"><input type="checkbox" data-cfg="billing" checked><span>Billing information</span></label>
+    <label class="opt"><input type="checkbox" data-cfg="marketing" checked><span>Marketing consent</span></label>
+  </fieldset>
+  <fieldset><legend>Payment methods</legend>
+    <label class="opt"><input type="checkbox" data-method-cfg="card" checked><span>Credit or debit card</span></label>
+    <label class="opt"><input type="checkbox" data-method-cfg="sepa" checked><span>SEPA Direct Debit</span></label>
+    <label class="opt"><input type="checkbox" data-method-cfg="ideal" checked><span>iDEAL | Wero</span></label>
+    <p class="cfg__note" id="methodNote">At least one method stays on: the payment method selector is invariant.</p>
+  </fieldset>
+  <fieldset><legend>Branding</legend>
+    <span class="lbl2" id="lColor">Colour</span>
+    <div class="sw" role="group" aria-labelledby="lColor" id="swatches">
+      <button type="button" data-c="#1E1E31" style="background:#1E1E31" aria-label="Neutral (default)" aria-pressed="true"></button>
+      <button type="button" data-c="#4563CA" style="background:#4563CA" aria-label="Hotel blue" aria-pressed="false"></button>
+      <button type="button" data-c="#0F766E" style="background:#0F766E" aria-label="Teal" aria-pressed="false"></button>
+      <button type="button" data-c="#F59E8B" style="background:#F59E8B" aria-label="Light coral" aria-pressed="false"></button>
+      <input type="color" id="customColor" value="#7C3AED" aria-label="Custom colour">
+    </div>
+    <div class="contrast hidden" id="contrastNote" role="status"></div>
+    <label class="lbl2" for="fontSel">Font</label>
+    <select id="fontSel"><option value='"Fira Sans",system-ui,sans-serif'>Fira Sans</option><option value='Inter,system-ui,sans-serif'>Inter</option><option value='Lora,Georgia,serif'>Lora</option></select>
+    <span class="lbl2" id="lRad">Corners</span>
+    <div class="seg2" role="group" aria-labelledby="lRad" id="radSel"><button type="button" data-r="0px" aria-pressed="false">Square</button><button type="button" data-r="6px" aria-pressed="true">Rounded</button><button type="button" data-r="14px" aria-pressed="false">Soft</button></div>
+  </fieldset>
+  <div class="lock"><h3><svg width="12" height="15" viewBox="0 0 14 18" aria-hidden="true"><rect x="1" y="7" width="12" height="10" rx="2" fill="#1E1E31"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#1E1E31" stroke-width="1.8"/></svg>Invariant, not configurable</h3>
+    <ul><li>Payment method selector and the main button</li><li>Card data handling and 3D Secure</li><li>Legal consent next to every way to pay</li><li>Accessibility: WCAG 2.1 AA contrast, labels and keyboard use</li></ul></div>
+  <button class="bg mt" type="button" id="cfgReset" style="margin-top:16px">Reset configuration</button>
+</aside>
+
+<div class="back hidden" id="walletBack">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <div class="dlg__hd"><h2 id="wTitle"></h2><button class="x" type="button" data-close>Cancel</button></div>
+    <div class="dlg__bd" id="wBody"></div>
+    <div class="sim">Simulated wallet sheet. The real one comes from the device.</div>
+  </div>
+</div>
+<div class="back hidden" id="tdsBack">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tdsTitle">
+    <div class="dlg__hd"><h2 id="tdsTitle">Confirm it is you</h2><button class="x" type="button" data-close>Cancel</button></div>
+    <div class="dlg__bd" id="tdsBody"></div>
+    <div class="sim">The bank screen is simulated. In the real flow, the bank shows its own screen here.</div>
+  </div>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const BRAND=null; // provider name for the trust badge, once publishing is approved
+const TAX=.10, USD=1.08;
+const ROOMS=[
+  {id:"king",name:"Double King Room",max:2,avail:11,price:95,desc:"One king bed 180×200 cm, desk and city view, 22 m².",c:["#2F6E7A","#E8D9C4","#7A4E3A"]},
+  {id:"twin",name:"Double Twin Room",max:2,avail:11,price:95,desc:"Two single beds 90×200 cm, reading corner, 22 m².",c:["#2D46A8","#EFE8D8","#B6B23A"]},
+  {id:"deluxe",name:"Double Deluxe Room",max:3,avail:11,price:125,desc:"One king bed and a sofa bed, terrace access, 28 m².",c:["#6E6A64","#F4F1EC","#8FB07A"]},
+  {id:"suite",name:"Junior Suite",max:3,avail:5,price:165,desc:"One king bed 180×200 cm, one sofa we can set as an extra bed, 32 m².",c:["#5A3C33","#EADCC8","#9C7F5C"]}];
+const RATES=[{id:"flex",name:"Flexible",desc:"Free cancellation until 48 hours before arrival.",f:1},{id:"nonref",name:"Non-refundable",desc:"Lower price. No changes or refunds.",f:.9}];
+const ADDONS=[{id:"breakfast",name:"Breakfast",desc:"Here comes the morning energy blast",price:12,unit:"per person (nightly)",ic:"🥐",bg:"#FBEBD3"},{id:"drink",name:"Welcome drink",desc:"What you need after your journey",price:6,unit:"once",ic:"🍹",bg:"#FDE2D6"}];
+const iso=d=>d.toISOString().slice(0,10);
+const today=new Date();today.setHours(12,0,0,0);
+const plus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return iso(d)};
+const S0=()=>({step:1,arr:plus(30),dep:plus(32),adults:2,children:0,room:null,rate:null,addons:{},qty:1,cur:"EUR",method:null,outcome:S?S.outcome:"3ds",wallet:S?S.wallet:"auto",policy:S?S.policy:"now",busy:false});
+let S=null;S=S0();
+
+const fmtD=s=>new Date(s+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+const nights=()=>Math.max(1,Math.round((new Date(S.dep)-new Date(S.arr))/864e5));
+const room=()=>ROOMS.find(r=>r.id===S.room), rate=()=>RATES.find(r=>r.id===S.rate);
+const money=(eur,c="EUR")=>c==="USD"?"$"+(eur*USD).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"€"+eur.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const say=t=>{$("#live").textContent="";setTimeout(()=>$("#live").textContent=t,50)};
+function totals(){const r=room(),rt=rate();if(!r||!rt)return null;const n=nights();
+  const stay=r.price*rt.f*n*S.qty, extras=ADDONS.filter(a=>S.addons[a.id]).map(a=>({...a,amt:a.unit==="once"?a.price*S.qty:a.price*(S.adults+S.children)*n*S.qty}));
+  const total=stay+extras.reduce((s,a)=>s+a.amt,0);return {n,stay,extras,total,tax:total-total/(1+TAX)}}
+const art=(r,cls="art")=>`<svg class="${cls}" viewBox="0 0 320 180" role="img" aria-label="Illustration of the ${r.name}"><rect width="320" height="180" fill="${r.c[0]}"/><rect y="120" width="320" height="60" fill="#00000026"/><rect x="200" y="30" width="80" height="70" fill="#ffffff55"/><rect x="40" y="92" width="190" height="16" rx="4" fill="${r.c[2]}"/><rect x="34" y="104" width="204" height="42" rx="6" fill="${r.c[1]}"/><rect x="34" y="128" width="204" height="18" rx="4" fill="${r.c[2]}"/><rect x="50" y="94" width="50" height="16" rx="6" fill="#fff"/><rect x="164" y="94" width="50" height="16" rx="6" fill="#fff"/></svg>`;
+
+/* stepper */
+const STEPS=["Dates","Categories","Rates","Summary","Checkout"];
+function renderSteps(){$("#steps ol").innerHTML=STEPS.map((l,i)=>{const n=i+1,st=n<S.step?"done":n===S.step?"cur":"";
+  return `<li class="${st}"><button type="button" ${st==="done"?`data-go="${n}" aria-label="Go back to ${l}"`:"tabindex='-1'"} ${st==="cur"?'aria-current="step"':""}><span class="dot" aria-hidden="true">${st==="done"?"✓":n}</span><span class="lbl">${l}</span></button></li>`}).join("")}
+const fits=()=>!room()||S.adults+S.children<=room().max;
+function go(n,quiet){if(n>=2&&!(S.arr<S.dep))n=1;if(n>=3&&!S.room)n=2;if(n>=4&&!S.rate)n=3;if(n>=4&&!fits())n=3;
+  S.step=n;$$("[data-s]").forEach(s=>s.classList.toggle("hidden",+s.dataset.s!==n));$("#steps").classList.toggle("hidden",n>=5);
+  renderSteps();render();window.scrollTo({top:0});const h=$("#h"+n);if(h&&!quiet)h.focus({preventScroll:true});say(n===6?"Booking complete":(STEPS[n-1]||"")+" step")}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(+g.dataset.go)});
+
+/* counters */
+function setCount(k,d){const v=S[k]+d;if(k==="adults"&&(v<1||v>4))return;if(k==="children"&&(v<0||v>3))return;S[k]=v;render();say((k==="adults"?"Adults ":"Children ")+v)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)setCount(b.dataset.k,+b.dataset.d)});
+function renderCounters(){$$("[data-o]").forEach(o=>o.textContent=S[o.dataset.o]);$$("[data-k]").forEach(b=>{const v=S[b.dataset.k]+ +b.dataset.d;b.disabled=b.dataset.k==="adults"?(v<1||v>4):(v<0||v>3)})}
+
+/* step 1 */
+$("#arr").min=plus(0);$("#dep").min=plus(1);
+$("#arr").addEventListener("change",e=>{S.arr=e.target.value;if(S.dep<=S.arr){const d=new Date(S.arr+"T12:00");d.setDate(d.getDate()+1);S.dep=iso(d)}render()});
+$("#dep").addEventListener("change",e=>{S.dep=e.target.value;render()});
+$("#promoBtn").addEventListener("click",e=>{const o=$("#promoBox").classList.toggle("hidden");e.target.setAttribute("aria-expanded",!o);if(!o)$("#promo").focus()});
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();const ok=S.arr<S.dep;$("#dateErr").classList.toggle("hidden",ok);if(ok)go(2)});
+
+/* render all visible data */
+function sbar(){return `<div><b>Nights selected ${nights()}</b>${fmtD(S.arr)} → ${fmtD(S.dep)}</div><div><b>Guests selected ${S.adults+S.children}</b>Adults ${S.adults}${S.children?", children "+S.children:""}</div><button class="bg" type="button" data-go="1">Edit</button>`}
+function render(){
+  renderCounters();$("#arr").value=S.arr;$("#dep").value=S.dep;
+  $$("[data-sbar]").forEach(b=>b.innerHTML=sbar());
+  $("#rooms").innerHTML=ROOMS.map(r=>{const fits=S.adults+S.children<=r.max;return `<article class="room">${art(r)}<h2 style="font-size:17px">${r.name}</h2>
+    <div class="meta"><span>Maximum persons: ${r.max}</span><span>Available: ${r.avail}</span></div>
+    <div class="price"><div><small>From</small><b>${money(r.price*RATES[1].f)}</b><small>per room/nightly (taxes included)</small></div>
+    <button class="bp" type="button" data-room="${r.id}" ${fits?"":"disabled"} aria-label="Show rates for ${r.name}">${fits?"Show rates":"Too many guests"}</button></div></article>`}).join("");
+  const r=room();
+  if(r){$("#rhead").innerHTML=`${art(r)}<div><h2 style="font-size:20px">${r.name}</h2><div class="meta" style="margin:8px 0">Available: ${r.avail} · Maximum persons: ${r.max}</div><p style="margin:0;font-size:15px;color:var(--ink2)">${r.desc}</p></div>`;
+    $("#addons").innerHTML=ADDONS.map(a=>`<div class="addon"><span class="ic" style="background:${a.bg}" aria-hidden="true">${a.ic}</span><div><b>${a.name}</b><p>${a.desc}</p><div class="num" style="font-size:15px">${money(a.price)} <small style="color:var(--soft)">${a.unit} · taxes included</small></div>
+      <button class="bs full mt" style="margin-top:8px" type="button" data-addon="${a.id}" aria-pressed="${!!S.addons[a.id]}">${S.addons[a.id]?"Added ✓":"Add"}</button></div></div>`).join("");
+    $("#rates").innerHTML=(fits()?"":`<div class="alert" role="alert" style="margin:0 0 8px">${r.name} fits up to ${r.max} guests. Choose fewer guests or <button class="lnk" type="button" data-go="2">another room</button>.</div>`)+RATES.map(x=>`<div class="rate"><div><b>${x.name}</b><p>${x.desc}</p><span class="amt num">${money(r.price*x.f)}</span> <small>nightly (taxes included)</small></div><button class="bp" type="button" data-rate="${x.id}" ${fits()?"":"disabled"}>Book now</button></div>`).join("")}
+  const t=totals();
+  if(t){$("#sumroom").innerHTML=`${art(r)}<div><h2 style="font-size:20px">${r.name}</h2><ul><li>${fmtD(S.arr)} – ${fmtD(S.dep)}</li><li>Adults: ${S.adults}${S.children?" · Children: "+S.children:""}</li><li>Products: ${t.extras.map(a=>a.name).join(", ")||"None"}</li><li>Rate: ${rate().name}</li></ul></div>
+      <div><div class="num" style="text-align:right;font-size:17px">${S.qty} × ${money(t.stay/S.qty)}</div><div class="qty mt" style="margin-top:8px"><button type="button" data-qty="-1" aria-label="One room fewer" ${S.qty<2?"disabled":""}>−</button><span class="sr">${S.qty} rooms</span><button type="button" data-qty="1" aria-label="One more room" ${S.qty>=3?"disabled":""}>+</button></div></div>`;
+    $("#sumtot").innerHTML=`<div class="line"><span>${r.name} + ${rate().name}<br><small style="color:var(--soft)">${S.qty} × ${t.n} nights</small></span><span>${money(t.stay)}</span></div>
+      ${t.extras.length?`<div class="line"><span>Products and extras</span><span>${money(t.extras.reduce((s,a)=>s+a.amt,0))}</span></div>`+t.extras.map(a=>`<div class="line line--muted"><span>${a.name}</span><span>${money(a.amt)}</span></div>`).join(""):""}
+      <div class="line line--muted" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>VAT 10%</span><span>${money(t.tax)}</span></div>
+      <div class="line line--muted" style="justify-content:flex-end;font-size:12px">Taxes included in price</div>
+      <div class="line line--grand"><span>You'll pay</span><span>${money(t.total)}</span></div>`;
+    renderCheckout(t)}
+}
+document.addEventListener("click",e=>{const rm=e.target.closest("[data-room]"),ad=e.target.closest("[data-addon]"),rt=e.target.closest("[data-rate]"),q=e.target.closest("[data-qty]");
+  if(rm){S.room=rm.dataset.room;S.rate=null;go(3)}
+  if(ad){S.addons[ad.dataset.addon]=!S.addons[ad.dataset.addon];render();$(`[data-addon="${ad.dataset.addon}"]`).focus();say(S.addons[ad.dataset.addon]?"Added":"Removed")}
+  if(rt){S.rate=rt.dataset.rate;go(4)}
+  if(q){const d=q.dataset.qty;S.qty=Math.min(3,Math.max(1,S.qty+ +d));render();const nb=$(`[data-qty="${d}"]`);(nb&&!nb.disabled?nb:$(`[data-qty="${-d}"]`)).focus();say(S.qty+" rooms")}});
+
+/* checkout */
+if(BRAND)$("#trustTxt").textContent="Secured with "+BRAND;
+function renderCheckout(t){const c=S.cur;
+  $("#ypay").textContent=money(t.total,c);$("#ypayEur").textContent=money(t.total);$("#fxRows").classList.toggle("hidden",c==="EUR");
+  $("#cEUR").textContent=money(t.total);$("#cUSD").textContent=money(t.total,"USD");
+  $$("#curr button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===c));
+  if(!S.busy)$("#payBtn").innerHTML=payLabel();
+  if(S.policy==="preauth")$("#bText").textContent=POLICY.preauth.banner[1].replace("{amt}",money(t.total));
+  $("#hdrCur").textContent=c;$("#sPay").textContent=money(t.total);$("#sPayAlt").textContent=c==="USD"?money(t.total,"USD"):"";
+  $("#sRoom").textContent=room().name;$("#sRoomAmt").textContent=S.qty+" × "+money(t.total/S.qty);$("#sDates").textContent=S.arr.split("-").reverse().join("/")+" – "+S.dep.split("-").reverse().join("/");$("#sTotal").textContent=money(t.total)}
+$("#curr").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.cur=b.dataset.c;render();say("Paying in "+S.cur)});
+$("#contactAcc").addEventListener("click",e=>{const o=$("#contactBox").classList.toggle("hidden");e.currentTarget.setAttribute("aria-expanded",!o)});
+$("#updCur").addEventListener("click",()=>$("#curr button[aria-pressed=true]").focus());
+$("#manualAddr").addEventListener("click",()=>{$("#addr").focus()});
+
+/* demo controls */
+function seg(id,fn){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$$(id+" button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.dataset.v)})}
+seg("#outcome",v=>S.outcome=v);
+const POLICY={now:{btn:null,banner:null,done:"Paid with",side:"You will pay",sheet:"Pay Demo Hotel"},
+  later:{btn:"Confirm",banner:["Book now, pay later","No charge will be made now."],done:"Guaranteed with",side:"To pay at the property",sheet:"Pay Demo Hotel later"},
+  preauth:{btn:"Confirm authorization",banner:["Your card will be preauthorized","We will hold {amt} on your card now. You will only be charged later, following the property payment policy."],done:"Authorized on",side:"Amount on hold",sheet:"Hold for Demo Hotel"}};
+function applyPolicy(){const P=POLICY[S.policy];$("#banner").classList.toggle("hidden",!P.banner);
+  if(P.banner){$("#bTitle").textContent=P.banner[0];$("#bText").textContent=P.banner[1].replace("{amt}",totals()?money(totals().total):"the amount")}$("#sPayLbl").textContent=P.side;
+  $$("[data-paynow]").forEach(e=>e.classList.toggle("hidden",S.policy!=="now"));if(S.policy!=="now"&&S.cur!=="EUR")S.cur="EUR";
+  if(!S.busy)$("#payBtn").innerHTML=payLabel();render()}
+const payLabel=()=>POLICY[S.policy].btn||'Pay <span id="payAmt">'+(totals()?money(totals().total,S.cur):"")+'</span>';
+seg("#viewMode",v=>document.body.classList.toggle("mobile",v==="mobile"));
+const APPLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M17.05 12.04c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.880 2.65 3.22 2.6 1.29-.05 1.78-.83 3.34-.83 1.56 0 2 .83 3.37.81 1.39-.03 2.27-1.27 3.12-2.53.98-1.45 1.39-2.85 1.41-2.92-.03-.01-2.71-1.04-2.74-4.12zM14.6 4.5c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-2.990 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.01-1.44z"/></svg>';
+const GOOGLE='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.570-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const autoKind=()=>/Mac|iPhone|iPad/.test(navigator.platform||"")||(/Safari/.test(navigator.userAgent)&&!/Chrome|Android/.test(navigator.userAgent))?"apple":"google";
+const CFG0=()=>({multicurrency:true,express:true,wallets:{apple:true,google:false,paypal:true},billing:true,marketing:true,methods:{card:true,sepa:true,ideal:true},color:"#1E1E31",font:'"Fira Sans",system-ui,sans-serif',radius:"6px"});
+let CFG=CFG0();
+function renderWallets(){const ks=["google","apple"].filter(k=>CFG.wallets[k]),pp=CFG.wallets.paypal;
+  $("#wallets").style.setProperty("--n",ks.length+(pp?1:0)||1);
+  $("#wallets").innerHTML=ks.map(k=>`<button class="wbtn" type="button" data-wallet="${k}" aria-label="Pay with ${k==="apple"?"Apple Pay":"Google Pay"}">${k==="apple"?APPLE:GOOGLE}<span aria-hidden="true">Pay</span></button>`).join("")+(pp?'<button class="wbtn" type="button" data-wallet="paypal" aria-label="Pay with PayPal"><span class="pp" aria-hidden="true"><span style="color:#1E3F8F">Pay</span><span style="color:#1B6FB5">Pal</span></span></button>':"")}
+/* contrast: the main button keeps white text at 4.5:1 or more, whatever colour the partner picks */
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=h=>1.05/(lum(h)+.05);
+const darken=(h,f)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*f).toString(16).padStart(2,"0")).join("");
+function safeColor(h){let c=h,f=1;while(ratio(c)<4.5&&f>0){f-=.04;c=darken(h,f)}return c}
+function applyCfg(){
+  const anyWallet=CFG.wallets.apple||CFG.wallets.google||CFG.wallets.paypal, express=CFG.express&&anyWallet;
+  $("#modExpress").classList.toggle("hidden",!express);
+  $("#modCurr").classList.toggle("hidden",!CFG.multicurrency);if(!CFG.multicurrency)S.cur="EUR";
+  $("#modBill").classList.toggle("hidden",!CFG.billing);$("#modMkt").classList.toggle("hidden",!CFG.marketing);
+  $$("[data-wallet-cfg]").forEach(i=>i.disabled=!CFG.express);
+  items.forEach(i=>i.classList.toggle("hidden",!CFG.methods[i.dataset.m]));
+  const on=Object.values(CFG.methods).filter(Boolean).length;
+  $$("[data-method-cfg]").forEach(i=>i.disabled=on===1&&i.checked);
+  if(S.method&&!CFG.methods[S.method]){items.forEach(i=>{i.classList.remove("on");i.querySelector(".pm__body").classList.add("hidden");i.querySelector(".pm__head").setAttribute("aria-checked","false")});S.method=null;$("#payBtn").disabled=true}
+  const v=vis();items.forEach(i=>i.querySelector(".pm__head").tabIndex=-1);(v.find(i=>i.classList.contains("on"))||v[0]).querySelector(".pm__head").tabIndex=0;
+  const safe=safeColor(CFG.color),root=document.documentElement.style;
+  root.setProperty("--brand",safe);root.setProperty("--bfont",CFG.font);root.setProperty("--r",CFG.radius);
+  const n=$("#contrastNote");n.classList.toggle("hidden",safe===CFG.color);
+  if(safe!==CFG.color)n.textContent=`${CFG.color.toUpperCase()} has a ${ratio(CFG.color).toFixed(1)}:1 contrast with white text. The checkout uses ${safe.toUpperCase()} instead, to keep 4.5:1 (WCAG 2.1 AA). This rule is locked.`;
+  $$("#swatches button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===CFG.color));
+  $$("#radSel button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===CFG.radius));
+  renderWallets();render()}
+function syncCfgInputs(){$$("[data-cfg]").forEach(i=>i.checked=CFG[i.dataset.cfg]);$$("[data-wallet-cfg]").forEach(i=>i.checked=CFG.wallets[i.dataset.walletCfg]);
+  $$("[data-method-cfg]").forEach(i=>i.checked=CFG.methods[i.dataset.methodCfg]);$("#fontSel").value=CFG.font;$$("[name=pol]").forEach(r=>r.checked=r.value===S.policy)}
+$("#cfg").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.cfg)CFG[t.dataset.cfg]=t.checked;
+  if(t.dataset.walletCfg)CFG.wallets[t.dataset.walletCfg]=t.checked;
+  if(t.dataset.methodCfg)CFG.methods[t.dataset.methodCfg]=t.checked;
+  if(t.name==="pol"){S.policy=t.value;applyPolicy()}
+  if(t.id==="fontSel")CFG.font=t.value;
+  if(t.id==="customColor")CFG.color=t.value;
+  applyCfg();say("Checkout updated")});
+$("#customColor").addEventListener("input",e=>{CFG.color=e.target.value;applyCfg()});
+$("#swatches").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;CFG.color=b.dataset.c;applyCfg();say("Colour updated")});
+$("#radSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;CFG.radius=b.dataset.r;applyCfg()});
+function toggleCfg(open){$("#cfg").hidden=!open;document.body.classList.toggle("cfg-open",open);$("#cfgBtn").setAttribute("aria-expanded",open);
+  if(open){if(S.step<5){if(!S.room)S.room="suite";if(!S.rate)S.rate="flex";go(5)}$("#cfgTitle").setAttribute("tabindex","-1");$("#cfgTitle").focus()}else $("#cfgBtn").focus()}
+$("#cfgBtn").addEventListener("click",()=>toggleCfg($("#cfg").hidden));
+$("#cfgClose").addEventListener("click",()=>toggleCfg(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#cfg").hidden&&!$$(".back").some(b=>!b.classList.contains("hidden")))toggleCfg(false)});
+$("#cfgReset").addEventListener("click",()=>{CFG=CFG0();S.policy="now";syncCfgInputs();applyPolicy();applyCfg();say("Configuration reset")});
+
+/* payment method radiogroup */
+const items=$$(".pm__item"), vis=()=>items.filter(i=>!i.classList.contains("hidden"));
+function pick(item,focus){items.forEach(i=>{const on=i===item,h=i.querySelector(".pm__head");i.classList.toggle("on",on);h.setAttribute("aria-checked",on);h.tabIndex=on?0:-1;i.querySelector(".pm__body").classList.toggle("hidden",!on)});
+  S.method=item.dataset.m;if(focus)item.querySelector(".pm__head").focus();hideAlert();if(!S.busy)$("#payBtn").disabled=false}
+$("#pm").addEventListener("click",e=>{const h=e.target.closest(".pm__head");if(h)pick(h.parentElement)});
+$("#pm").addEventListener("keydown",e=>{const h=e.target.closest(".pm__head");if(!h)return;const v=vis(),i=v.indexOf(h.parentElement);
+  if(e.key===" "||e.key==="Enter"){e.preventDefault();pick(v[i])}
+  else if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();pick(v[(i+1)%v.length],true)}
+  else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();pick(v[(i+v.length-1)%v.length],true)}});
+$("#ccnum").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,19);e.target.value=d.replace(/(\d{4})(?=\d)/g,"$1 ")});
+$("#ccexp").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,4);if(v.length>2)v=v.slice(0,2)+" / "+v.slice(2);e.target.value=v});
+$$(".input").forEach(i=>i.addEventListener("input",()=>setErr(i.id,true)));
+
+function setErr(id,ok){const i=$("#"+id),e=$("#"+id+"-e");if(!i||!e)return;i.setAttribute("aria-invalid",!ok);e.classList.toggle("hidden",ok);ok?i.removeAttribute("aria-describedby"):i.setAttribute("aria-describedby",id+"-e")}
+const RULES={fname:v=>v.trim(),lname:v=>v.trim(),email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),phone:v=>v.replace(/\D/g,"").length>=6,
+  ccname:v=>v.trim(),ccnum:v=>v.replace(/\D/g,"").length>=12,ccexp:v=>{const m=v.match(/^(\d{2}) \/ (\d{2})$/);return m&&+m[1]>=1&&+m[1]<=12},cccvc:v=>/^\d{3,4}$/.test(v),
+  iban:v=>v.replace(/\s/g,"").length>=15,iname:v=>v.trim()};
+const FIELDS={card:["ccname","ccnum","ccexp","cccvc"],sepa:["iban"],ideal:["iname"]};
+function validate(){let first=null;[...FIELDS[S.method],"fname","lname","phone","email"].forEach(id=>{const ok=!!RULES[id]($("#"+id).value);setErr(id,ok);if(!ok&&!first)first=id});
+  if(first){$("#"+first).focus();say("Some fields need your attention")}return !first}
+function showAlert(title,text){const a=$("#alert");a.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#C0262D"/><path d="M10 5.5v5.5M10 14v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span><b></b><span></span></span>';
+  a.querySelector("b").textContent=title;a.querySelector("span span").textContent=text;a.classList.remove("hidden");a.focus()}
+function hideAlert(){$("#alert").classList.add("hidden")}
+function busy(on){S.busy=on;const b=$("#payBtn");b.disabled=on||!S.method;b.classList.toggle("busy",on);
+  b.innerHTML=on?'<span class="spin" aria-hidden="true"></span>'+COPY[S.policy].busy:payLabel();
+  $$("#sdk .input").forEach(i=>i.readOnly=on);if(on)say(COPY[S.policy].busy)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const cardLabel=()=>{const d=$("#ccnum").value.replace(/\D/g,"");return (/^4/.test(d)?"Visa":/^5[1-5]|^2[2-7]/.test(d)?"Mastercard":/^3[47]/.test(d)?"American Express":"Card")+" •••• "+d.slice(-4)};
+
+/* RUN guards async flows: Start again, Skip or a cancel make any pending step stop */
+let RUN=0;const live=t=>t===RUN;
+const COPY={now:{tds:a=>`Your bank needs to confirm this payment of <b>${a}</b>.`,busy:"Processing…"},
+  later:{tds:()=>`Your bank needs to confirm your card. No charge will be made now.`,busy:"Confirming…"},
+  preauth:{tds:a=>`Your bank needs to confirm a hold of <b>${a}</b> on your card.`,busy:"Authorizing…"}};
+$("#payBtn").addEventListener("click",async()=>{if(S.busy||!S.method)return;hideAlert();if(!validate())return;const t=RUN;busy(true);await wait(1200);if(!live(t))return;
+  if(S.method==="card"){if(S.outcome==="declined"){busy(false);$("#cccvc").value="";showAlert("Your card was declined","You were not charged. Try another card or choose another payment method.");return}
+    if(S.outcome==="3ds"){openTds(t);return}return finish(cardLabel())}
+  if(S.method==="ideal"){say("Going to iDEAL");await wait(900);if(!live(t))return}
+  finish(S.method==="sepa"?"SEPA Direct Debit":"iDEAL | Wero")});
+
+let lastFocus=null;
+function openDlg(back){lastFocus=document.activeElement;back.classList.remove("hidden");const f=back.querySelector("input")||back.querySelector(".b1")||back.querySelector("[data-close]");f&&f.focus()}
+function closeDlg(back){back.classList.add("hidden");lastFocus&&lastFocus.focus()}
+$$(".back").forEach(back=>{back.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();back.querySelector("[data-close]").click()}
+  if(e.key==="Tab"){const f=[...back.querySelectorAll("button,input")].filter(x=>!x.disabled&&x.offsetParent);if(!f.length){e.preventDefault();return}const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+  back.addEventListener("click",e=>{if(e.target===back)back.querySelector("[data-close]").click()})});
+const closeAllDlg=()=>$$(".back").forEach(b=>{b.classList.add("hidden");b.querySelector("[data-close]").disabled=false});
+
+function openTds(t){const ph=$("#phone").value.replace(/\D/g,"").slice(-3)||"678";
+  $("#tdsBody").innerHTML=`<p style="margin:0">${COPY[S.policy].tds(money(totals().total,S.cur))}</p>
+  <div class="bank"><div class="bank__name"><span class="bank__logo" aria-hidden="true">B</span>Sample Bank</div>
+  <div class="field"><label for="otp">Enter the 6-digit code we sent to your phone ending in ${ph}</label><input class="input" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+  <div class="ferr hidden" id="otp-e">Enter the 6-digit code</div><p class="hint">Any 6 digits works. Use 000000 to see a failed check.</p>
+  <div class="acts"><button class="b1" type="button" id="otpGo">Confirm</button></div></div>`;
+  $("#tdsBack [data-close]").disabled=false;openDlg($("#tdsBack"));say("Your bank needs to confirm");
+  $("#otp").addEventListener("keydown",e=>{if(e.key==="Enter")$("#otpGo").click()});
+  $("#otpGo").addEventListener("click",async()=>{const v=$("#otp").value.trim();if($("#otpGo").disabled)return;
+    if(!/^\d{6}$/.test(v)){$("#otp-e").classList.remove("hidden");$("#otp").setAttribute("aria-invalid","true");$("#otp").focus();return}
+    $("#otpGo").disabled=true;$("#otp").readOnly=true;$("#tdsBack [data-close]").disabled=true;$("#otpGo").textContent="Checking…";say("Checking");
+    await wait(1000);if(!live(t))return;$("#tdsBack [data-close]").disabled=false;$("#tdsBack").classList.add("hidden");
+    if(v==="000000")return tdsFail();finish(cardLabel())})}
+function tdsFail(){busy(false);showAlert("We could not confirm this payment","You were not charged. Try again, or choose another payment method.")}
+$("#tdsBack [data-close]").addEventListener("click",e=>{if(e.currentTarget.disabled)return;RUN++;$("#tdsBack").classList.add("hidden");tdsFail()});
+
+/* express: wallet sheet carries its own contact details, so guest fields are not required */
+$("#wallets").addEventListener("click",async e=>{const b=e.target.closest("[data-wallet]");if(!b||S.busy)return;const k=b.dataset.wallet,t=RUN;
+  if(k==="paypal"){S.busy=true;$("#payBtn").disabled=true;$$("#wallets button").forEach(x=>x.disabled=true);b.innerHTML='<span class="spin" aria-hidden="true"></span><span style="font-size:15px">'+COPY[S.policy].busy+'</span>';say(COPY[S.policy].busy);
+    await wait(1300);if(!live(t))return;return finish("PayPal")}
+  const name=k==="apple"?"Apple Pay":"Google Pay";$("#wTitle").textContent=name;
+  $("#wBody").innerHTML=`<div class="row"><span>Card</span><span>Mastercard •••• 9876</span></div><div class="row"><span>Contact</span><span>From your wallet</span></div>
+  <div class="row"><span>${POLICY[S.policy].sheet}</span><span></span></div><div class="row row--total"><span>Total</span><span>${money(totals().total,S.cur)}</span></div>
+  <div id="wZone"><button class="b1" type="button" id="wGo" style="width:100%;margin-top:14px">${k==="apple"?"Confirm with Face ID":"Continue"}</button></div>`;
+  $("#walletBack [data-close]").disabled=false;openDlg($("#walletBack"));
+  $("#wGo").addEventListener("click",async()=>{$("#walletBack [data-close]").disabled=true;S.busy=true;
+    $("#wZone").innerHTML=`<div class="done" tabindex="-1" id="wDone"><span class="spin" aria-hidden="true"></span>${COPY[S.policy].busy}</div>`;$("#wDone").focus();say(COPY[S.policy].busy);
+    await wait(1000);if(!live(t))return;$("#wZone").innerHTML='<div class="done" tabindex="-1" id="wDone"><span class="tick" aria-hidden="true">✓</span>Done</div>';$("#wDone").focus();
+    await wait(700);if(!live(t))return;$("#walletBack [data-close]").disabled=false;$("#walletBack").classList.add("hidden");finish(name)})});
+$("#walletBack [data-close]").addEventListener("click",e=>{if(e.currentTarget.disabled)return;RUN++;closeDlg($("#walletBack"));say("Payment cancelled. Nothing was charged.")});
+
+function finish(method){if(!room()||!totals())return;busy(false);const t=totals();RUN++;
+  $("#cfRoom").textContent=room().name;$("#cfMethod").textContent=POLICY[S.policy].done+" "+method;$("#cfDates").textContent=fmtD(S.arr)+" – "+fmtD(S.dep);
+  $("#cfNum").textContent=String(Math.floor(100000+Math.random()*899999));$("#cfAmt").textContent=money(t.total,S.cur);renderWallets();go(6)}
+
+function clearCheckout(){$$("#sdk input").forEach(i=>{i.type==="checkbox"?i.checked=false:i.value="";i.removeAttribute("aria-invalid")});$$(".ferr").forEach(e=>e.classList.add("hidden"));
+  items.forEach(i=>{i.classList.remove("on");i.querySelector(".pm__body").classList.add("hidden");i.querySelector(".pm__head").setAttribute("aria-checked","false");i.querySelector(".pm__head").tabIndex=-1});vis()[0].querySelector(".pm__head").tabIndex=0;
+  S.method=null;hideAlert();$("#payBtn").disabled=true}
+function abort(){RUN++;closeAllDlg();S.busy=false;renderWallets()}
+function reset(){abort();S=S0();clearCheckout();busy(false);$("#hdrCur").textContent="EUR";applyPolicy();go(1)}
+$("#againBtn").addEventListener("click",reset);$("#resetBtn").addEventListener("click",reset);
+$("#skipBtn").addEventListener("click",()=>{abort();busy(false);if(!S.room)S.room="suite";if(!S.rate)S.rate="flex";if(S.step===6)clearCheckout();go(5)});
+$("#fillBtn").addEventListener("click",()=>{if(S.busy)return;if(S.step!==5){if(!S.room)S.room="suite";if(!S.rate)S.rate="flex";go(5)}
+  const v={fname:"Alex",lname:"Martin",email:"alex@example.com",phone:"612 345 678",ccname:"Alex Martin",ccnum:"4242 4242 4242 4242",ccexp:"12 / 29",cccvc:"123",iban:"DE89 3704 0044 0532 0130 00",iname:"Alex Martin",addr:"Calle de Ejemplo 1, Madrid"};
+  Object.entries(v).forEach(([k,x])=>{$("#"+k).value=x;setErr(k,true)});if(!S.method)pick(vis()[0]);say("Test data filled")});
+
+const dRO=new ResizeObserver(()=>document.documentElement.style.setProperty("--dh",$(".demo").offsetHeight+"px"));dRO.observe($(".demo"));
+applyCfg();applyPolicy();go(1,true);
+}
+</script>
+</body>
+</html>

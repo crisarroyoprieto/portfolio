@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mews Payments Checkout · Cristina Arroyo</title>
+<meta name="description" content="How I designed Mews Payments Checkout, an embedded checkout for hospitality partners. Live for all Mews customers, with express checkout at about 38% of transactions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.8h-4z"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html"><b>CAP</b><span>Lead Product<br>Designer</span><span class="visually-hidden">, Cristina Arroyo, home</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+      <ul id="nav-list">
+        <li><a href="about.html">About</a></li>
+        <li><a href="index.html#case-studies" aria-current="page">Case studies</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<aside class="live-banner" aria-label="Product status">
+  <div class="wrap">
+    <span class="dot" aria-hidden="true"></span>
+    <strong>Live</strong>
+    <span>Available to all Mews customers · €1M+ in payments a month</span>
+    <span class="spacer"></span>
+    <a href="https://bit.ly/mews-checkout-live" target="_blank" rel="noopener">See the launch page <span class="arr" aria-hidden="true">→</span></a>
+    <a href="https://docs.mews.com/mews-payments-checkout" target="_blank" rel="noopener">Developer docs <span class="arr" aria-hidden="true">→</span></a>
+  </div>
+</aside>
+
+<main id="main">
+  <section class="intro">
+    <div class="wrap">
+      <div class="cols">
+        <h1 class="t2">Mews Payments Checkout: One payment experience for every partner</h1>
+        <div class="right tx2">
+          <p>Mews is a hospitality platform whose Payments product powers checkout for hotels and their guests. Mews Payments serves not only Mews' own products but the full breadth of Mews' hospitality-tech partners. Each needed a checkout that felt like theirs, without every team rebuilding payments from scratch.</p>
+          <p>The payment moment was working against the business: a redirect broke trust, express options were missing, and revenue leaked at the last step.</p>
+          <p>I owned the design of a modular, config-driven payment checkout: one component, many configurations, accessible by design. Inside it, I built express checkout (Apple Pay, Google Pay, PayPal) from scratch, end to end, from research to measured impact.</p>
+        </div>
+      </div>
+      <p class="statement">One component, every partner. Configurable where it should be, invariant where it must be: payments you can trust, everywhere it renders. And one tap to pay, with the wallets guests already trust.</p>
+    </div>
+  </section>
+
+  <section class="band pink" aria-label="The problem and the system">
+    <div class="wrap cols3">
+      <div class="block">
+        <p class="label">The problem</p>
+        <h2>Payments should not be rebuilt for every partner</h2>
+        <div class="prose">
+          <p>Every partner integrating Mews Payments needed the same core: collect a payment, safely and accessibly, without a redirect that pulls guests away mid-payment or a separate PSP contract to manage.</p>
+          <p>Rebuilding that per partner meant inconsistency, duplicated effort, and accessibility gaps. The answer was a single component driven by configuration.</p>
+        </div>
+      </div>
+      <div class="block">
+        <p class="label">The system</p>
+        <h2>Modular, config-driven, with one invariant rule</h2>
+        <div class="prose">
+          <p>The payment checkout exposes configurable modules: payment method selector, summary card, multicurrency, express checkout, guest info, billing address, CTA variants.</p>
+          <p>The invariant: the payment method selector and CTA are always present; everything else is optional. That rule keeps every configuration safe to ship.</p>
+        </div>
+      </div>
+      <img class="system-art" src="img/system.png" width="402" height="551" alt="Partner configuration panel from my prototype: checkboxes to turn each module and payment method on or off">
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head2">
+        <div class="block"><p class="label">Value</p><h2>Built once, and it pays off for everyone</h2></div>
+        <div class="prose"><p style="padding-top:44px">A single, well-governed payment checkout is not just a design shortcut. It changes the economics of the integration for both partners and Mews.</p></div>
+      </div>
+      <ul class="points">
+        <li><h3>⚡ Fast to implement</h3><p>Partners integrate one component with sensible defaults instead of building a payment flow from scratch.</p></li>
+        <li><h3>🔧 Easy to maintain</h3><p>Fixes, updates and new payment methods ship centrally, and every partner inherits them automatically.</p></li>
+        <li><h3>🛡️ Built-in trust and compliance</h3><p>Partners inherit PCI-safe, accessible, tested payment handling instead of owning that risk themselves</p></li>
+        <li><h3>🎛️ Configurable by each partner</h3><p>Brands adjust modules, copy and layout without touching the underlying payment logic.</p></li>
+        <li><h3>💳 Every payment method in one place</h3><p>Partners offer the full mix of methods and currencies their guests need, without separate integrations for each.</p></li>
+        <li><h3>📈 More payment volume for Mews</h3><p>Every partner transaction runs through Mews Payments, so wider adoption directly grows Mews' payment revenue.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band pink">
+    <div class="wrap design-grid">
+      <div class="texts">
+        <div class="block">
+          <p class="label">Design</p>
+          <h2>Configurable where it should be, invariant where it must be</h2>
+          <div class="prose"><p>I designed each module to compose cleanly across partner contexts, on desktop and mobile, and specified the defaults so integration was fast and hard to get wrong.</p><p>That is why every field is optional. My first idea was to ask for guest details only after payment, and only if the guest did not pay with express. But partner flows did not all work the same: some already asked afterwards, some asked for more, and some countries require extra data by law. Forcing one flow would add friction, and our goal was adoption.</p></div>
+        </div>
+        <div class="block">
+          <p class="label">Accessibility</p>
+          <h2>Accessible by design: WCAG 2.1 AA</h2>
+          <div class="prose">
+            <p>I drove WCAG 2.1 AA across the payment checkout and, in the process, surfaced an iframe screen-reader blocker that required a development fix. Accessibility built into the platform means every partner inherits it.</p>
+            <p>To keep that standard intact as partners customised the component, I created a best-practices guide covering how to adapt the checkout to their brand while preserving accessibility. <strong>It now ships as part of Mews’ official developer documentation,</strong> so every integrating partner gets it by default.</p>
+            <p><a class="u" href="https://docs.mews.com/mews-payments-checkout" target="_blank" rel="noopener">Read the guide <span class="arr" aria-hidden="true">→</span></a></p>
+          </div>
+        </div>
+      </div>
+      <img src="img/design.jpg" width="1574" height="1716" alt="The checkout in my prototype on desktop and mobile: Apple Pay and PayPal buttons, then card, SEPA Direct Debit and iDEAL | Wero options, a marketing consent checkbox and the pay button">
+    </div>
+  </section>
+
+  <div class="express">
+    <div class="band express-label"><div class="wrap"><h2 class="tx1">Express checkout</h2></div></div>
+
+    <section class="band">
+      <div class="wrap cols3">
+        <div class="block">
+          <p class="label">Context</p>
+          <h3>The payment moment was working against the business</h3>
+          <div class="prose"><p>Three problems compounded at checkout:</p><p>A redirect to an external page broke trust at the exact moment guests decide to pay. Competitors offered one-tap wallets we did not. And every extra field was a place where revenue leaked out of the funnel.</p></div>
+        </div>
+        <div class="block">
+          <p class="label">Discovery</p>
+          <h3>Two rounds of research shaped what to build</h3>
+          <div class="prose"><p>Research told us where express pays off and where it does not. The signal was clear: guests wanted to pay with wallets they already trust. But the detail mattered: express only helps in the contexts where it removes real friction, not everywhere.</p></div>
+        </div>
+        <div class="block">
+          <p class="label">The hard part</p>
+          <h3>One tap vs. legal consent: a negotiation</h3>
+          <div class="prose"><p>Express payment reintroduced a friction we had worked to remove: legal consent. Rather than argue from opinion, I brought evidence and negotiated a consent pattern with Legal, moving from clickwrap to a sign-in-wrap approach that kept the express flow fast while meeting the requirement. Give and take, grounded in data.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band pink">
+      <div class="wrap impact-grid">
+        <div class="block">
+          <p class="label">Design &amp; build</p>
+          <h3>The express payment component</h3>
+          <div class="prose"><p>A consistent, scalable express component, validated with users first, then carried through implementation. I stayed close to the build and used Claude Code for small changes that engineers reviewed before release. <a class="u" href="#how-i-shipped">See how I shipped with AI <span class="arr" aria-hidden="true">→</span></a></p></div>
+          <img class="wallets" src="img/wallets.png" width="792" height="100" alt="Apple Pay and Google Pay buttons">
+        </div>
+        <div class="block">
+          <p class="label">Impact</p>
+          <h3>I built the measurement to prove it worked</h3>
+          <div class="prose"><p>I instrumented the conversion funnel in Gainsight PX rather than trusting the launch narrative. Express checkout reached ~38% of transactions within days of launch and we could show it.</p><p><strong>Express checkout now ships as part of Mews Payments Checkout, live for all Mews customers.</strong> <a class="u" href="https://bit.ly/mews-checkout-live" target="_blank" rel="noopener">See it live <span class="arr" aria-hidden="true">→</span></a></p></div>
+        </div>
+        <div class="pie">
+          <svg viewBox="0 0 32 32" role="img" aria-label="Express checkout about 38% of transactions, other methods about 62%">
+            <circle r="16" cx="16" cy="16" fill="#FFB147"/>
+            <circle r="8" cx="16" cy="16" fill="none" stroke="#B86ADF" stroke-width="16" stroke-dasharray="19.1 50.27" transform="rotate(-90 16 16)"/>
+          </svg>
+          <ul class="legend"><li><i style="background:#B86ADF"></i>Express checkout</li><li><i style="background:#FFB147"></i>Other methods</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="funnel-title">
+      <div class="wrap">
+        <div class="head2">
+          <div class="block"><p class="label">Measurement</p><h3 id="funnel-title">Funnel and next step</h3></div>
+          <div class="prose"><p style="padding-top:44px">This is our first reliable baseline, over 30 days. The median time to pay is 49 seconds. 31 percent of guests leave before they touch the form. So I would show the wallet buttons above the form and run an A/B test.</p></div>
+        </div>
+        <div class="data-panel" role="group" aria-labelledby="dp-title">
+          <div class="dp-head">
+            <p class="dp-title" id="dp-title">Checkout data</p>
+            <p class="dp-src">Source: Gainsight PX</p>
+          </div>
+
+          <div class="dp-kpis">
+            <div class="dp-kpi dp-share">
+              <svg viewBox="0 0 32 32" role="img" aria-label="Express checkout about 38% of transactions, other methods about 62%">
+                <circle r="16" cx="16" cy="16" fill="#FFB147"/>
+                <circle r="8" cx="16" cy="16" fill="none" stroke="#B86ADF" stroke-width="16" stroke-dasharray="19.1 50.27" transform="rotate(-90 16 16)"/>
+              </svg>
+              <div>
+                <p class="dp-num">~38%</p>
+                <p class="dp-lbl">of transactions paid with express checkout, within days of launch</p>
+                <ul class="legend"><li><i style="background:#B86ADF"></i>Express checkout</li><li><i style="background:#FFB147"></i>Other methods</li></ul>
+              </div>
+            </div>
+            <div class="dp-kpi"><p class="dp-num">63.43%</p><p class="dp-lbl">of guests who load the checkout click pay</p></div>
+            <div class="dp-kpi"><p class="dp-num">49 s</p><p class="dp-lbl">median time to pay</p></div>
+            <div class="dp-kpi"><p class="dp-num">1 min 3 s</p><p class="dp-lbl">average time to pay</p></div>
+          </div>
+
+          <table class="dp-table">
+            <caption>Checkout funnel without express checkout, last 30 days (to 7 July 2026)</caption>
+            <thead>
+              <tr><th scope="col">Step</th><th scope="col">Guests</th><th scope="col">From previous step</th><th scope="col">Average time from previous step</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span class="dp-step"><b>1</b>Loaded the checkout</span><span class="dp-bar" aria-hidden="true"><span style="width:100%"></span></span></th>
+                <td data-label="Guests"><span>134 <span class="muted">(100%)</span></span></td>
+                <td data-label="From previous step">–</td>
+                <td data-label="Average time from previous step">0:00</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="dp-step"><b>2</b>Started the form</span><span class="dp-bar" aria-hidden="true"><span style="width:68.7%"></span></span></th>
+                <td data-label="Guests"><span>92 <span class="muted">(69%)</span></span></td>
+                <td data-label="From previous step">69%</td>
+                <td data-label="Average time from previous step">0:22</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="dp-step"><b>3</b>Clicked pay</span><span class="dp-bar" aria-hidden="true"><span style="width:63.4%"></span></span></th>
+                <td data-label="Guests"><span>85 <span class="muted">(63%)</span></span></td>
+                <td data-label="From previous step">92%</td>
+                <td data-label="Average time from previous step">0:43</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="band pink" id="how-i-shipped">
+    <div class="wrap">
+      <div class="head2">
+        <div class="block"><p class="label">How I shipped</p><h2>AI made the work faster. The decisions stayed with me.</h2></div>
+        <div class="prose"><p style="padding-top:44px">I was the only designer on the team. I used AI tools to move faster from research to production, so design did not wait in the queue. I checked every output myself, and engineers reviewed my code changes before release.</p></div>
+      </div>
+      <ul class="points shipped">
+        <li><h3>🔍 Research</h3><p>I used AI to synthesize partner calls and find patterns. I validated every insight against the calls myself before it shaped the design.</p></li>
+        <li><h3>🧪 Prototyping</h3><p>I used AI for faster iteration on guest flows and partner variants, so we could compare more options before choosing one.</p></li>
+        <li><h3>📊 Data</h3><p>I used AI to write Databricks queries and set up the conversion funnel in Gainsight. This gave us our first reliable baseline: 63% of guests who load the checkout pay, in a median of 49 seconds.</p></li>
+        <li><h3>🛠️ Production</h3><p>With Claude Code, I added the Wero payment logos with an animation while engineers built the hard part. I also owned product bugs: I found the root cause, tested the fix and opened a pull request on GitHub for engineers to review. Changes shipped behind a feature flag.</p></li>
+        <li><h3>🧩 Portfolio prototype</h3><p>I built the checkout as a clickable prototype with Claude. I set the scope, wrote the prompts from my design decisions, checked every screen and approved every line of copy. A second AI agent then reviewed it with no context and found bugs that we fixed.</p><p><a class="u" href="mews-checkout-prototype/" target="_blank" rel="noopener">Try the prototype <span class="arr" aria-hidden="true">→</span></a></p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="outcome">
+    <div class="wrap">
+      <p class="label">Shipped and live</p>
+      <h2 class="tx1" id="outcome" style="margin-top:16px">Outcome</h2>
+      <ul class="outcome-cards">
+        <li><p class="muted">Shipped</p><p class="tx2">From an initial rollout with 30+ hospitality-tech partners to general availability for all Mews customers.</p></li>
+        <li><p class="muted">Scale</p><p class="tx2">Partners and properties already trust Mews with over €1M in payments a month (Mews, August 2026).</p></li>
+        <li><p class="muted">In production</p><p class="tx2">“With Mews Payments Checkout built into the Profitroom booking engine, guests pay the moment they book.”</p><cite><b>Angelene Bungay</b>, Director of Strategic Projects, Profitroom</cite></li>
+        <li><p class="muted">Accessibility, by default</p><p class="tx2">WCAG 2.1 AA built in, and my partner best-practices guide published in Mews’ official developer documentation.</p></li>
+        <li><p class="muted">Express checkout</p><p class="tx2">Express checkout reached ~38% of transactions within days of launch.</p></li>
+        <li><p class="muted">Adoption</p><p class="tx2">10 partners live by week 5. Leadership asked for 5 in the first month.</p></li>
+      </ul>
+      <p class="next"><a href="index.html#case-studies"><span class="arr arr-back" aria-hidden="true">←</span> All case studies</a><a href="bdeo-dashboard.html">Next case: Bdeo dashboard <span class="arr" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap top"><a class="logo" href="index.html"><b>CAP</b><span>Lead Product<br>Designer</span><span class="visually-hidden">, Cristina Arroyo, home</span></a></div>
+  <hr>
+  <div class="wrap bottom">
+    <div>
+      <p>Lead Product Designer · Payments, education, fintech and design systems · Building teams &amp; creating innovative products</p>
+      <div class="social">
+        <a href="https://www.instagram.com/cristinaarroyo_/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-ig"/></svg></a>
+        <a href="https://www.linkedin.com/in/cristina-arroyo/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#i-in"/></svg></a>
+      </div>
+    </div>
+    <p class="contact">crisarroyoprieto@gmail.com<br>+34 618 079 849</p>
+  </div>
+</footer>
+
+
+<script>
+(function () {
+  var btn = document.getElementById('menu-btn'), nav = document.getElementById('nav');
+  btn.addEventListener('click', function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
+})();
+</script>
+<script>
+/* Start every page at the top unless the link points to a section (#...) */
+(function () {
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  function top() { if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+  top();
+  window.addEventListener('DOMContentLoaded', top);
+  window.addEventListener('pageshow', top);
+})();
+</script>
+<script>
+/* CV link: in the Claude viewer, offer the PDF through the downloads capability. On a normal host the link works as is. */
+(function () {
+  var dl = null;
+  try { if (window.claude && claude.use) claude.use('downloads').then(function (d) { dl = d; }).catch(function () {}); } catch (e) {}
+  var toast = null, timer = null;
+  function notify() {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = dl ? 'Your CV is downloading.' : 'Your CV is opening in a new tab.';
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('show'); }, 3500);
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href$=".pdf"]');
+    if (!a) return;
+    notify();
+    if (!dl) return;
+    ev.preventDefault();
+    fetch(a.getAttribute('href')).then(function (r) { return r.blob(); })
+      .then(function (b) { return dl.save({ filename: 'Cristina-Arroyo-CV.pdf', data: b }); })
+      .catch(function () {});
+  });
+})();
+</script>
+<script src="lightbox.js"></script>
+</body>
+</html>
